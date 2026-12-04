@@ -1,7 +1,8 @@
 import { segmentAngles, type WheelEntry } from '../domain/roulette'
+import { inkFor } from '../lib/color'
 
-/** Pastel segment colours on the dark theme; labels are dark for contrast. */
-const COLORS = ['#ffb84d', '#7cd4c4', '#f28fad', '#9db4ff', '#c3a6ff', '#8fe3a6']
+/** Botanical tones, alternating light and dark so neighbours stay distinct. */
+const COLORS = ['#c7dbb5', '#52705a', '#e4e9d4', '#3f5f4d', '#a9c49b', '#7a8f6e', '#d6c7a6', '#4d6e60']
 const R = 96
 /** Labels hang from the rim inwards, where segments are widest. */
 const LABEL_AT = 89
@@ -69,7 +70,7 @@ export function Wheel({ entries, rotation, spinning, compact, onSpinEnd }: Props
         role="img"
         aria-label="Колесо зон уборки"
       >
-        <circle r="99" fill="#262a3b" />
+        <circle r="99.4" fill="rgb(214 236 220 / 0.08)" stroke="rgb(226 242 230 / 0.28)" strokeWidth="0.8" />
         {entries.length === 1 ? (
           <circle r={R} fill={COLORS[0]} />
         ) : (
@@ -78,8 +79,8 @@ export function Wheel({ entries, rotation, spinning, compact, onSpinEnd }: Props
               key={entry.key}
               d={slicePath(segments[i].start, segments[i].end)}
               fill={colorFor(i, entries.length)}
-              stroke="#14161f"
-              strokeWidth="0.6"
+              stroke="#0f1d17"
+              strokeWidth="0.7"
             />
           ))
         )}
@@ -91,12 +92,13 @@ export function Wheel({ entries, rotation, spinning, compact, onSpinEnd }: Props
           // Keep labels upright on screen at the current rotation.
           const screenMid = (((mid + rotation) % 360) + 360) % 360
           const flip = screenMid > 180
-          const text = entry.target.kind === 'task' ? `✏️ ${entry.label}` : entry.label
+          const text = entry.target.kind === 'task' ? `✎ ${entry.label}` : entry.label
           const lines = labelLines(text, span)
           return (
             <g key={`label-${entry.key}`} transform={`rotate(${mid})`}>
               <text
                 className="wheel-label"
+                fill={inkFor(entries.length === 1 ? COLORS[0] : colorFor(i, entries.length))}
                 x={0}
                 y={-LABEL_AT}
                 transform={`rotate(${flip ? 90 : -90} 0 ${-LABEL_AT})`}
@@ -119,8 +121,8 @@ export function Wheel({ entries, rotation, spinning, compact, onSpinEnd }: Props
             </g>
           )
         })}
-        <circle r="15" fill="#14161f" />
-        <circle r="6.5" fill="#f2f0ea" />
+        <circle r="15" fill="#13241d" stroke="rgb(226 242 230 / 0.3)" strokeWidth="0.8" />
+        <circle r="6" fill="#bcd1aa" />
       </svg>
     </div>
   )

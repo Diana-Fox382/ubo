@@ -1,3 +1,4 @@
+import { Check, Pause, PartyPopper, Pencil, Play, Sparkles, Timer } from 'lucide-react'
 import { EXTRA_MINUTES } from '../config/app'
 import {
   extendCleaning,
@@ -42,16 +43,16 @@ export function ActiveSession({ timer, onFinished }: Props) {
     const activeMin = Math.max(0, Math.round(totalActiveMs(timer, now) / 60_000))
     return (
       <section className="session finish">
-        <p className="finish-emoji" aria-hidden="true">
-          {timer.stoppedEarly ? '🙌' : '🎉'}
-        </p>
+        <div className="finish-icon glass" aria-hidden="true">
+          {timer.stoppedEarly ? <Sparkles size={38} strokeWidth={1.6} /> : <PartyPopper size={38} strokeWidth={1.6} />}
+        </div>
         <h2 className="session-title">{timer.stoppedEarly ? 'Хорошая работа!' : 'Время вышло!'}</h2>
         <p className="session-target">{view ? targetLabel(view) : timer.label}</p>
         <p className="finish-minutes">
           Засчитано: <strong>{activeMin < 1 ? 'меньше минуты' : `${activeMin} мин`}</strong>
         </p>
         <button type="button" className="btn btn-primary btn-big" onClick={() => finish('done')}>
-          ✓ Готово
+          <Check size={22} aria-hidden="true" /> Готово
         </button>
         {timer.target.kind === 'task' && <p className="note small">задача уйдёт в «Сделанные»</p>}
         <button
@@ -62,7 +63,7 @@ export function ActiveSession({ timer, onFinished }: Props) {
             update((s) => extendCleaning(s, Date.now()))
           }}
         >
-          ⏱️ Ещё {EXTRA_MINUTES} минут
+          <Timer size={20} aria-hidden="true" /> Ещё {EXTRA_MINUTES} минут
         </button>
         <button type="button" className="btn btn-ghost" onClick={() => finish('enough')}>
           Хватит на сегодня
@@ -74,10 +75,18 @@ export function ActiveSession({ timer, onFinished }: Props) {
   const paused = phase === 'paused'
   return (
     <section className="session">
-      <p className="eyebrow">{view?.isTask ? '✏️ Моя задача' : (view?.room ?? 'Уборка')}</p>
+      <p className="eyebrow">
+        {view?.isTask ? (
+          <>
+            <Pencil size={14} aria-hidden="true" /> Моя задача
+          </>
+        ) : (
+          (view?.room ?? 'Уборка')
+        )}
+      </p>
       <h2 className="session-title">{title}</h2>
       {view?.part && <p className="result-part">→ {view.part}</p>}
-      {view?.hint && <p className="result-hint">💡 {view.hint}</p>}
+      {view?.hint && <p className="result-hint">{view.hint}</p>}
 
       <ProgressRing
         fraction={segmentElapsedMs(timer, now) / timer.segmentDurationMs}
@@ -95,11 +104,11 @@ export function ActiveSession({ timer, onFinished }: Props) {
               update((s) => resumeCleaning(s, Date.now()))
             }}
           >
-            ▶️ Продолжить
+            <Play size={20} aria-hidden="true" /> Продолжить
           </button>
         ) : (
           <button type="button" className="btn btn-secondary" onClick={() => update((s) => pauseCleaning(s, Date.now()))}>
-            ⏸️ Пауза
+            <Pause size={20} aria-hidden="true" /> Пауза
           </button>
         )}
         <button type="button" className="btn btn-ghost" onClick={() => update((s) => stopCleaningEarly(s, Date.now()))}>

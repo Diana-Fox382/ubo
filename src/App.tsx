@@ -10,6 +10,7 @@ export default function App() {
   const route = useRoute()
   return (
     <div className="app">
+      <div className="backdrop" aria-hidden="true" />
       <main className="screen">
         {route === 'home' && <Home />}
         {route === 'tasks' && <TasksScreen />}

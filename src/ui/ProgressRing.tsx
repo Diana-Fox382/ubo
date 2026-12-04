@@ -13,6 +13,13 @@ export function ProgressRing({ fraction, text, paused }: Props) {
   return (
     <div className={`ring${paused ? ' is-paused' : ''}`}>
       <svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#e2eed3" />
+            <stop offset="55%" stopColor="#bcd3a8" />
+            <stop offset="100%" stopColor="#8ea47d" />
+          </linearGradient>
+        </defs>
         <circle className="ring-track" cx="100" cy="100" r={R} />
         <circle
           className="ring-fill"

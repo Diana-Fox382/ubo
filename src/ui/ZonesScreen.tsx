@@ -1,3 +1,4 @@
+import { Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import {
   addPart,
@@ -55,7 +56,7 @@ export function ZonesScreen() {
           maxLength={80}
         />
         <button type="submit" className="btn btn-secondary add-btn" disabled={!newRoom.trim()}>
-          + Комната
+          <Plus size={18} aria-hidden="true" /> Комната
         </button>
       </form>
     </div>
@@ -109,7 +110,7 @@ function RoomSection({ room, zones, openZone, setOpenZone }: RoomProps) {
           }}
           aria-label={`Переименовать: ${room.name}`}
         >
-          ✏️
+          <Pencil size={19} aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -123,7 +124,7 @@ function RoomSection({ room, zones, openZone, setOpenZone }: RoomProps) {
           }}
           aria-label={`Удалить: ${room.name}`}
         >
-          🗑️
+          <Trash2 size={19} aria-hidden="true" />
         </button>
       </div>
 
@@ -175,7 +176,7 @@ function RoomSection({ room, zones, openZone, setOpenZone }: RoomProps) {
           maxLength={80}
         />
         <button type="submit" className="btn btn-secondary add-btn" disabled={!newZone.trim()}>
-          + Зона
+          <Plus size={18} aria-hidden="true" /> Зона
         </button>
       </form>
     </section>
@@ -234,7 +235,7 @@ function ZoneEditor({ zone, onDeleted }: { zone: Zone; onDeleted: () => void }) 
             maxLength={80}
           />
           <button type="submit" className="btn btn-secondary add-btn" disabled={!newPart.trim()}>
-            + Часть
+            <Plus size={18} aria-hidden="true" /> Часть
           </button>
         </form>
       </div>
@@ -249,7 +250,7 @@ function ZoneEditor({ zone, onDeleted }: { zone: Zone; onDeleted: () => void }) 
           }
         }}
       >
-        🗑️ Удалить зону
+        <Trash2 size={19} aria-hidden="true" /> Удалить зону
       </button>
     </div>
   )
@@ -273,7 +274,7 @@ function PartRow({ zoneId, partId, name }: { zoneId: string; partId: string; nam
         onClick={() => update((s) => deletePart(s, zoneId, partId))}
         aria-label={`Удалить часть: ${name}`}
       >
-        ✕
+        <X size={19} aria-hidden="true" />
       </button>
     </div>
   )

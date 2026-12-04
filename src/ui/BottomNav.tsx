@@ -1,13 +1,14 @@
-import { remainingMs, timerPhase, formatCountdown } from '../domain/timer'
+import { FerrisWheel, House, ListTodo, Settings, Timer, type LucideIcon } from 'lucide-react'
+import { formatCountdown, remainingMs, timerPhase } from '../domain/timer'
 import { useNow } from '../hooks/useNow'
 import { navigate, type Route } from '../hooks/useRoute'
 import { useAppState } from '../state/store'
 
-const TABS: { route: Route; icon: string; label: string }[] = [
-  { route: 'home', icon: '🎡', label: 'Рулетка' },
-  { route: 'tasks', icon: '✏️', label: 'Задачи' },
-  { route: 'zones', icon: '🏠', label: 'Зоны' },
-  { route: 'settings', icon: '⚙️', label: 'Настройки' },
+const TABS: { route: Route; Icon: LucideIcon; label: string }[] = [
+  { route: 'home', Icon: FerrisWheel, label: 'Рулетка' },
+  { route: 'tasks', Icon: ListTodo, label: 'Задачи' },
+  { route: 'zones', Icon: House, label: 'Зоны' },
+  { route: 'settings', Icon: Settings, label: 'Настройки' },
 ]
 
 export function BottomNav({ route }: { route: Route }) {
@@ -20,21 +21,24 @@ export function BottomNav({ route }: { route: Route }) {
   }
   return (
     <nav className="nav" aria-label="Разделы">
-      {TABS.map((tab) => (
-        <button
-          key={tab.route}
-          type="button"
-          className={`nav-item${route === tab.route ? ' is-active' : ''}`}
-          aria-current={route === tab.route ? 'page' : undefined}
-          onClick={() => navigate(tab.route)}
-        >
-          <span className="nav-icon" aria-hidden="true">
-            {tab.route === 'home' && timer ? '⏱️' : tab.icon}
-            {tab.route === 'tasks' && openTasks > 0 && <span className="nav-badge">{openTasks}</span>}
-          </span>
-          <span className="nav-label">{tab.route === 'home' ? homeLabel : tab.label}</span>
-        </button>
-      ))}
+      {TABS.map(({ route: tab, Icon, label }) => {
+        const ShownIcon = tab === 'home' && timer ? Timer : Icon
+        return (
+          <button
+            key={tab}
+            type="button"
+            className={`nav-item${route === tab ? ' is-active' : ''}`}
+            aria-current={route === tab ? 'page' : undefined}
+            onClick={() => navigate(tab)}
+          >
+            <span className="nav-icon" aria-hidden="true">
+              <ShownIcon size={21} strokeWidth={1.8} />
+              {tab === 'tasks' && openTasks > 0 && <span className="nav-badge">{openTasks}</span>}
+            </span>
+            <span className="nav-label">{tab === 'home' ? homeLabel : label}</span>
+          </button>
+        )
+      })}
     </nav>
   )
 }

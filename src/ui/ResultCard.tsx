@@ -1,3 +1,4 @@
+import { ArrowRight, Dices, Lightbulb, Pencil } from 'lucide-react'
 import { DURATION_OPTIONS_MIN } from '../config/app'
 import type { TargetView } from '../domain/roulette'
 
@@ -12,10 +13,22 @@ interface Props {
 export function ResultCard({ view, minutes, onMinutes, onStart, onRespin }: Props) {
   return (
     <section className="card result" aria-live="polite">
-      <p className="eyebrow">{view.isTask ? '✏️ Моя задача' : (view.room ?? 'Зона')}</p>
+      <p className="eyebrow">
+        {view.isTask ? (
+          <>
+            <Pencil size={14} aria-hidden="true" /> Моя задача
+          </>
+        ) : (
+          (view.room ?? 'Зона')
+        )}
+      </p>
       <h2 className="result-title">{view.title}</h2>
       {view.part && <p className="result-part">→ {view.part}</p>}
-      {view.hint && <p className="result-hint">💡 {view.hint}</p>}
+      {view.hint && (
+        <p className="result-hint">
+          <Lightbulb size={16} aria-hidden="true" /> {view.hint}
+        </p>
+      )}
 
       <div className="chips" role="radiogroup" aria-label="Сколько минут">
         {DURATION_OPTIONS_MIN.map((m) => (
@@ -34,9 +47,12 @@ export function ResultCard({ view, minutes, onMinutes, onStart, onRespin }: Prop
 
       <button type="button" className="btn btn-primary btn-big" onClick={onStart}>
         Поехали!
+        <span className="btn-arrow" aria-hidden="true">
+          <ArrowRight size={20} />
+        </span>
       </button>
       <button type="button" className="btn btn-ghost" onClick={onRespin}>
-        🎲 Перекрутить
+        <Dices size={20} aria-hidden="true" /> Перекрутить
       </button>
     </section>
   )

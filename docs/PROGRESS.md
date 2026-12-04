@@ -117,3 +117,18 @@
   таймер + блокировка экрана — прозвучал ли сигнал; по желанию — установить на «Домой».
 - Файлы: docs/HANDOFF.md, docs/PROGRESS.md. Коммит: «docs: M0 deployed, M1 awaiting phone check».
 - Следующий шаг: ответ владелицы по чек-листу M1 → правки → M2.
+
+## 2026-12-04 12:45 UTC — ветка `claude/zen-cori-28k0nc` — оформление по образцу
+
+- Запрос владелицы: оформление как на присланном образце (тёмно-зелёное «стекло», шалфейные кнопки-пилюли, засечки).
+- Сделано: новая тема в `src/index.css` (палитра снята с образца, стекло, кнопки-пилюли, плавающая нижняя панель),
+  шрифты Cormorant Garamond 600 + Manrope (woff2 в `src/assets/fonts/`, OFL), иконки lucide-react вместо эмодзи,
+  «ботаническое» колесо с подбором цвета подписи по контрасту (`src/lib/color.ts` + тест), шапка с листиком,
+  кнопка «Крутить» со стрелкой, градиент в кольце таймера, слой фона `.backdrop` (готов к фото).
+- Файлы: src/index.css, src/App.tsx, src/ui/{Wheel,ResultCard,Roulette,ActiveSession,ProgressRing,BottomNav,TasksScreen,
+  ZonesScreen,SettingsScreen}.tsx, src/lib/color.ts (+ test), src/assets/fonts/*, package.json, docs/*, README.md.
+- Команды: `npm test` → 9 файлов, 70 тестов ок (тест контраста сначала упал на #5f7d63 — цвет заменён);
+  `tsc -b`, `npm run lint`, `npm run build` → ок (precache 19 файлов, 437 КБ). Playwright: все три сценария
+  (таймер, экраны, движок сигнала) проходят, ошибок в консоли нет; скриншоты просмотрены.
+- Коммит: «feat(design): botanical glass theme inspired by the owner's reference» (хеш — в `git log`).
+- Следующий шаг: фото от владелицы → фон; ответ по чек-листу M1 → M2.

@@ -1,3 +1,4 @@
+import { Check, Play, Plus, Trash2, Undo2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { addTask, completeTask, deleteTask, editTask, restoreTask, startCleaning } from '../domain/actions'
 import type { Task } from '../domain/types'
@@ -43,7 +44,7 @@ export function TasksScreen() {
           maxLength={200}
         />
         <button type="submit" className="btn btn-primary add-btn" disabled={!text.trim()}>
-          Добавить
+          <Plus size={18} aria-hidden="true" /> Добавить
         </button>
       </form>
 
@@ -73,9 +74,7 @@ export function TasksScreen() {
                   aria-label={`Начать: ${task.text}`}
                   title={timer ? 'Сначала закончи текущую уборку' : `Таймер на ${settings.durationMin} мин`}
                 >
-                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                    <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
-                  </svg>
+                  <Play size={22} fill="currentColor" aria-hidden="true" />
                 </button>
               </div>
               {openId === task.id && (
@@ -104,7 +103,7 @@ export function TasksScreen() {
                     onClick={() => update((s) => restoreTask(s, task.id))}
                     aria-label={`Вернуть: ${task.text}`}
                   >
-                    ↩️
+                    <Undo2 size={20} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
@@ -112,7 +111,7 @@ export function TasksScreen() {
                     onClick={() => update((s) => deleteTask(s, task.id))}
                     aria-label={`Удалить: ${task.text}`}
                   >
-                    🗑️
+                    <Trash2 size={20} aria-hidden="true" />
                   </button>
                 </div>
               </li>
@@ -145,7 +144,7 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
             onClose()
           }}
         >
-          ✓ Уже сделано
+          <Check size={20} aria-hidden="true" /> Уже сделано
         </button>
         <button
           type="button"

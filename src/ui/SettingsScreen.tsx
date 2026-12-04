@@ -1,3 +1,4 @@
+import { Bell } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { DURATION_OPTIONS_MIN } from '../config/app'
 import { updateSettings } from '../domain/actions'
@@ -60,7 +61,7 @@ export function SettingsScreen() {
               if (settings.vibrationOn) vibrate(END_VIBRATION)
             }}
           >
-            🔔 Проверить сигнал
+            <Bell size={20} aria-hidden="true" /> Проверить сигнал
           </button>
         </div>
       </section>

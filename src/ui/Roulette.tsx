@@ -1,3 +1,4 @@
+import { ArrowRight, Leaf, Sprout } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { startCleaning } from '../domain/actions'
 import {
@@ -80,8 +81,8 @@ export function Roulette({ banner, onDismissBanner }: Props) {
     return (
       <div className="home">
         <section className="card empty">
-          <p className="finish-emoji" aria-hidden="true">🌿</p>
-          <h2>Крутить пока нечего</h2>
+          <Sprout size={40} className="brand-icon" aria-hidden="true" />
+          <h2 className="card-title">Крутить пока нечего</h2>
           <p className="note">Все зоны выключены и своих задач нет. Включи зоны во вкладке «Зоны» или добавь задачу.</p>
         </section>
       </div>
@@ -90,6 +91,13 @@ export function Roulette({ banner, onDismissBanner }: Props) {
 
   return (
     <div className="home">
+      {phase !== 'result' && (
+        <header className="brand">
+          <Leaf size={26} strokeWidth={1.5} className="brand-icon" aria-hidden="true" />
+          <h1 className="brand-name">UBO</h1>
+          <p className="eyebrow">уборка-рулетка</p>
+        </header>
+      )}
       {banner && (
         <button type="button" className="banner" onClick={onDismissBanner}>
           {banner}
@@ -123,6 +131,9 @@ export function Roulette({ banner, onDismissBanner }: Props) {
           disabled={phase === 'spinning'}
         >
           {phase === 'spinning' ? 'Крутится…' : 'Крутить'}
+          <span className="btn-arrow" aria-hidden="true">
+            <ArrowRight size={24} />
+          </span>
         </button>
       )}
     </div>
