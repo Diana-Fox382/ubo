@@ -1,4 +1,4 @@
-# CLAUDE.md — «уборка-рулетка» (рабочее название)
+# CLAUDE.md — UBO («уборка-рулетка»)
 
 Личное PWA для одного человека: рулетка зон уборки + таймер, «с чего начать» по фото (Claude API),
 генератор научно проверенных причин убираться, очки и самоназначенные награды.
@@ -21,13 +21,18 @@
 
 ## Команды
 
-(появятся в M0, после создания проекта)
+- install: `npm ci` (Node 22+)
+- dev: `npm run dev` → http://localhost:5173/ubo/
+- test: `npm test` (vitest run; тесты лежат рядом с кодом: `src/**/*.test.ts(x)`)
+- lint: `npm run lint` (oxlint)
+- build: `npm run build` (tsc + vite build → `dist/`)
+- preview: `npm run preview` → http://localhost:4173/ubo/
+- deploy: автоматически — GitHub Actions (`.github/workflows/deploy.yml`) при пуше в `main`
+  публикует `dist/` на GitHub Pages: https://diana-fox382.github.io/ubo/
+- иконки: `node scripts/gen-icons.cjs .` (перерисовать PNG из `public/favicon.svg`)
 
-- install: `npm ci`
-- dev: `npm run dev`
-- test: `npm test` (vitest run)
-- build: `npm run build`
-- deploy: см. README.md, раздел «Деплой»
+Важно: приложение живёт по адресу с префиксом `/ubo/` (`base` в vite.config.ts).
+Внизу экрана — «версия <коммит> · <время сборки>», чтобы на телефоне видеть, что загрузилась свежая сборка.
 
 ## Язык
 

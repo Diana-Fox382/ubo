@@ -12,3 +12,17 @@
   Кода и тестов ещё нет — тесты не запускались.
 - Коммит: см. `git log` (запись «docs: add project protocol files and spec»).
 - Следующий шаг: показать план владелице, задать ≤5 вопросов, после «ок» — M0.
+
+## 2026-12-04 10:25 UTC — ветка `claude/zen-cori-28k0nc` — M0 (каркас)
+
+- Сделано: ответы владелицы и новые задачи записаны (SPEC.md «Изменения требований», DECISIONS.md);
+  план этапов перестроен (M1 + свои задачи, M4 + OpenAI-совместимые API, новый M5 — генератор приятностей, доводка → M6).
+  Создан проект Vite 8 + React 19 + TS 7, vite-plugin-pwa (манифест, иконки, service worker), Vitest,
+  тёмная заглушка с меткой версии, workflow деплоя на GitHub Pages.
+- Файлы: package.json, package-lock.json, vite.config.ts, tsconfig*.json, .oxlintrc.json, .gitignore, index.html,
+  src/{main.tsx,App.tsx,App.test.tsx,index.css,globals.d.ts,lib/buildInfo.ts,lib/buildInfo.test.ts},
+  public/{favicon.svg,*.png}, scripts/gen-icons.cjs, .github/workflows/deploy.yml, CLAUDE.md, README.md, docs/*.
+- Команды: `npm test` → 2 файла, 3 теста, все прошли; `npm run lint` → без замечаний; `npm run build` → ок
+  (PWA: 15 файлов в precache); `vite preview` + Playwright (iPhone 13) → страница рисуется, ошибок в консоли нет, SW зарегистрирован.
+- Коммит: «feat: M0 scaffold with PWA, tests and Pages deploy» (хеш — в `git log`).
+- Следующий шаг: проверить деплой на Pages, чек-лист M0 владелице.
