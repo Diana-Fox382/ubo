@@ -205,3 +205,5 @@
 - Команды: `npm test` → 83 ок; `npm run lint` → ок; `npm run build` → ок (precache 21, 726 КБ).
 - Коммит: «style: raised pill buttons and frosted glass with a bright rim» (хеш — в `git log`).
 - Следующий шаг: ответ владелицы (оформление, звук, ссылки на фото, чек-лист M1).
+- 13:25 UTC: деплои dcaeaac (run 47342195382) и 4b1fa18 (run 47343248264) — success; на Pages 4b1fa18.
+  Владелице отправлены: что сделано, чек-лист для телефона, вопрос про ссылки на фото.
