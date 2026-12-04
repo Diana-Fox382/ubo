@@ -3,6 +3,7 @@ import { BottomNav } from './ui/BottomNav'
 import { Home } from './ui/Home'
 import { SettingsScreen } from './ui/SettingsScreen'
 import { TasksScreen } from './ui/TasksScreen'
+import { TimerEngine } from './ui/TimerEngine'
 import { ZonesScreen } from './ui/ZonesScreen'
 
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
         {route === 'settings' && <SettingsScreen />}
       </main>
       <BottomNav route={route} />
+      <TimerEngine />
     </div>
   )
 }

@@ -1,5 +1,4 @@
-import { useEffect, useRef } from 'react'
-import { END_SOUND_GRACE_MS, EXTRA_MINUTES } from '../config/app'
+import { EXTRA_MINUTES } from '../config/app'
 import {
   extendCleaning,
   finishCleaning,
@@ -8,19 +7,10 @@ import {
   stopCleaningEarly,
 } from '../domain/actions'
 import { describeTarget, targetLabel } from '../domain/roulette'
-import {
-  formatCountdown,
-  remainingMs,
-  segmentElapsedMs,
-  segmentEndsAt,
-  timerPhase,
-  totalActiveMs,
-} from '../domain/timer'
+import { formatCountdown, remainingMs, segmentElapsedMs, timerPhase, totalActiveMs } from '../domain/timer'
 import type { ActiveTimer, SessionOutcome } from '../domain/types'
 import { useNow } from '../hooks/useNow'
-import { useWakeLock } from '../hooks/useWakeLock'
-import { cancelEndChime, endChimeCovered, playChime, scheduleEndChime, unlockAudio } from '../lib/sound'
-import { END_VIBRATION, vibrate } from '../lib/vibrate'
+import { unlockAudio } from '../lib/sound'
 import { update, useAppState } from '../state/store'
 import { ProgressRing } from './ProgressRing'
 
@@ -29,35 +19,16 @@ interface Props {
   onFinished: (outcome: SessionOutcome, activeMs: number, isTask: boolean) => void
 }
 
-/** The running cleaning: countdown, then «Готово / Ещё 5 минут / Хватит на сегодня». */
+/**
+ * The running cleaning on screen: countdown, then «Готово / Ещё 5 минут / Хватит на сегодня».
+ * Sound, vibration and the screen lock are handled by TimerEngine, whatever tab is open.
+ */
 export function ActiveSession({ timer, onFinished }: Props) {
   const state = useAppState()
-  const { soundOn, vibrationOn, keepScreenOn } = state.settings
+  const { keepScreenOn } = state.settings
   const now = useNow(250)
   const phase = timerPhase(timer, now)
-  const endsAt = segmentEndsAt(timer)
   const view = describeTarget(state, timer.target)
-
-  useWakeLock(keepScreenOn && phase === 'running')
-
-  // Best effort for a locked screen: put the end chime on the audio clock in advance.
-  const running = phase === 'running'
-  useEffect(() => {
-    if (!running || !soundOn) return
-    scheduleEndChime(endsAt)
-    return () => cancelEndChime()
-  }, [running, soundOn, endsAt])
-
-  // Signal at the end — but not if it ended long ago while the app was asleep.
-  const prevPhase = useRef(phase)
-  useEffect(() => {
-    const was = prevPhase.current
-    prevPhase.current = phase
-    if (was !== 'running' || phase !== 'finished' || timer.stoppedEarly) return
-    if (Date.now() - endsAt > END_SOUND_GRACE_MS) return
-    if (soundOn && !endChimeCovered(endsAt)) playChime('end')
-    if (vibrationOn) vibrate(END_VIBRATION)
-  }, [phase, endsAt, soundOn, vibrationOn, timer.stoppedEarly])
 
   const title = view?.title ?? timer.label
   const finish = (outcome: SessionOutcome) => {
