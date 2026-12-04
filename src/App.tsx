@@ -2,6 +2,7 @@ import { backdropClass } from './config/backgrounds'
 import { useRoute } from './hooks/useRoute'
 import { useAppState } from './state/store'
 import { BottomNav } from './ui/BottomNav'
+import { GlassShowcase } from './ui/GlassShowcase'
 import { Home } from './ui/Home'
 import { SettingsScreen } from './ui/SettingsScreen'
 import { TasksScreen } from './ui/TasksScreen'
@@ -19,8 +20,9 @@ export default function App() {
         {route === 'tasks' && <TasksScreen />}
         {route === 'zones' && <ZonesScreen />}
         {route === 'settings' && <SettingsScreen />}
+        {route === 'glass' && <GlassShowcase />}
       </main>
-      <BottomNav route={route} />
+      {route !== 'glass' && <BottomNav route={route} />}
       <TimerEngine />
     </div>
   )

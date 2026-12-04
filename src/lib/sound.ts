@@ -183,3 +183,59 @@ export function stopSpinTicks(): void {
   tickOut?.disconnect()
   tickOut = null
 }
+
+// ---------- bubble: the press sound of glass buttons ----------
+
+/**
+ * The owner's bubble (docs/design/glass-reference.html): a sine wave of 380–490 Hz, a little
+ * different every time, rising 2.7 times in 70 ms; volume 0.18 in 6 ms, 0.09 by 50 ms,
+ * silent by 160 ms.
+ */
+export function bubbleAt(audio: BaseAudioContext, when: number, random: () => number = Math.random): void {
+  const osc = audio.createOscillator()
+  const gain = audio.createGain()
+  const base = 380 + random() * 110
+  osc.type = 'sine'
+  osc.frequency.setValueAtTime(base, when)
+  osc.frequency.exponentialRampToValueAtTime(base * 2.7, when + 0.07)
+  gain.gain.setValueAtTime(0.0001, when)
+  gain.gain.exponentialRampToValueAtTime(0.18, when + 0.006)
+  gain.gain.exponentialRampToValueAtTime(0.09, when + 0.05)
+  gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.16)
+  osc.connect(gain)
+  gain.connect(audio.destination)
+  osc.start(when)
+  osc.stop(when + 0.18)
+}
+
+/** A bubble asked for while the audio was not running yet (the first touch on an iPhone). */
+let pendingBubble = false
+
+function flushBubble(): void {
+  if (pendingBubble && ctx && ctx.state === 'running') {
+    pendingBubble = false
+    bubbleAt(ctx, ctx.currentTime)
+  }
+}
+
+/** The bubble, right now; if the audio is still asleep, as soon as it wakes up. */
+export function playBubble(): void {
+  unlockAudio()
+  const audio = ctx
+  if (!audio) return
+  if (audio.state === 'running') {
+    bubbleAt(audio, audio.currentTime)
+  } else {
+    pendingBubble = true
+    audio.resume().then(flushBubble, () => {})
+  }
+}
+
+/**
+ * For a `pointerup` listener on the document (capture). An iPhone lets sound start only once
+ * the finger is lifted: the first press's bubble waits for this, later ones play at once.
+ */
+export function resumeOnRelease(): void {
+  if (ctx && ctx.state !== 'running') ctx.resume().then(flushBubble, () => {})
+  else flushBubble()
+}

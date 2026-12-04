@@ -125,7 +125,7 @@ export function RevealFlyer({ title, winnerKey, wheel, target, onCloseUp, onLand
 
   return createPortal(
     <div ref={root} className="reveal-flyer" aria-hidden="true">
-      <div ref={glass} className="glass reveal-glass" style={{ animationDelay: `${REVEAL_FLY_MS - 150}ms` }} />
+      <div ref={glass} className="frost reveal-glass" style={{ animationDelay: `${REVEAL_FLY_MS - 150}ms` }} />
       <p ref={text} className="result-title reveal-text">
         {title}
       </p>

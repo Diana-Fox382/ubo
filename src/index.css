@@ -188,12 +188,13 @@ svg.lucide {
     var(--bg);
 }
 
-/* ---------- glass building block ---------- */
+/* ---------- old frosted glass (blur) ---------- */
 /*
- * Frosted glass as in the owner's reference: a light fill, a strong blur of the photo
- * behind, a thin bright rim (brightest at the top left) and a soft shadow underneath.
+ * A light fill, a strong blur of the photo behind, a thin bright rim (brightest at the top
+ * left) and a soft shadow underneath. Being replaced by the owner's transparent glass
+ * (src/styles/glass.css, docs/design/), once the showcase #/glass passes her checklist.
  */
-.glass,
+.frost,
 .card,
 .list-item,
 .banner,
@@ -211,7 +212,7 @@ svg.lucide {
 }
 
 /* The rim: a 1px gradient ring, drawn by a masked pseudo-element. */
-.glass::before,
+.frost::before,
 .card::before,
 .list-item::before,
 .banner::before,

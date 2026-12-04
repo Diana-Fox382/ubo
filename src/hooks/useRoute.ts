@@ -1,12 +1,14 @@
 import { useSyncExternalStore } from 'react'
 
-export type Route = 'home' | 'tasks' | 'zones' | 'settings'
+/** `glass` is the showcase of the new glass (opened by its address, not from the tab bar). */
+export type Route = 'home' | 'tasks' | 'zones' | 'settings' | 'glass'
 
 const HASH: Record<Route, string> = {
   home: '#/',
   tasks: '#/tasks',
   zones: '#/zones',
   settings: '#/settings',
+  glass: '#/glass',
 }
 
 function parse(hash: string): Route {

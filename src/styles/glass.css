@@ -1,0 +1,357 @@
+/* =========================================================
+   Transparent «liquid glass» — the owner's reference, ported to the app.
+   Spec: docs/design/glass-style.md; values: the CSS of docs/design/glass-reference.html;
+   look: docs/design/glass-reference.png.
+
+   Structure, layer order and every number (sizes, offsets, blur radii of the shadows, alphas,
+   timing) are the reference's. Only the colours are ours: the owner kept the app's green
+   palette (docs/DECISIONS.md, 2026-12-04).
+
+   The glass is transparent: nothing under it is blurred (no backdrop-filter, ever).
+   The whole effect is edges and light: dark edge line → light rim → light gathered at the
+   bottom → highlights → glow and shadow under the glass.
+   ========================================================= */
+
+/* ---------- colour tokens ----------
+ * Each reference colour keeps its OKLCH lightness and its alpha (alphas stay in the rules
+ * below, as in the reference); the hue moves to our greens and the chroma is 60 % of the
+ * reference's, to stay in the app's soft palette. Warm stays warm, cool stays cool: the
+ * pink bottom becomes a warm light lime, the bluish sides an aqua green.
+ *
+ *   token            reference         ours             role
+ *   --glow           190 120 255       127 176  98      light at the bottom, glow under the glass
+ *   --warm (--pink)  255 150 235       194 199 124      bottom of the rim
+ *   --cool           150 175 255       131 194 174      sides of the rim, frame's side light
+ *   --dark-edge       12   5  26         1  13   6      dark line on the very edge
+ *   --caustic-hi     255 214 252       229 232 202      brightest light at the bottom
+ *   --bottom-line    255 236 255       243 245 230      bright line along the bottom edge
+ *   --tint-dark       16   8  30         3  17  10      tinted variant
+ *   --on-1/2/3       206 188 230 …     189 203 178 …    «on» fill, centre → edge
+ *                    196 172 226       174 191 160
+ *                    194 160 228       164 186 145
+ *   --on-caustic     238 168 244       198 203 145      «on»: light at the bottom
+ *   --on-edge        246 196 242       215 219 182      «on»: thin light edge
+ *   --on-bottom      250 150 236       192 198 124      «on»: glow at the bottom
+ *   --on-halo        226 140 240       151 193 129      «on»: soft glow around
+ *   --reduced-tint    28  18  44        10  29  20      «reduce transparency» setting
+ *   --text           #f6efff           #eef3ea          (the app's --text)
+ *   --text-dim       #d2c3ea           #bac8be          (the app's --muted)
+ *   --text-on        #2b1840           #15241c          (the app's --accent-ink)
+ */
+:root {
+  --glow: 127 176 98;
+  --warm: 194 199 124;
+  --cool: 131 194 174;
+  --dark-edge: 1 13 6;
+  --caustic-hi: 229 232 202;
+  --bottom-line: 243 245 230;
+  --tint-dark: 3 17 10;
+  --on-1: 189 203 178;
+  --on-2: 174 191 160;
+  --on-3: 164 186 145;
+  --on-caustic: 198 203 145;
+  --on-edge: 215 219 182;
+  --on-bottom: 192 198 124;
+  --on-halo: 151 193 129;
+  --reduced-tint: 10 29 20;
+  --text-dim: var(--muted);
+  --text-on: var(--accent-ink);
+  /* A smooth press with no overshoot. */
+  --ease-press: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* =========================================================
+   The glass: 6 layers
+   ========================================================= */
+.glass {
+  position: relative;
+  isolation: isolate;
+  border-radius: 28px;
+  color: var(--text);
+
+  /* Layer 1 — transparent base. Nothing under it is blurred: only a light, still sheen at
+     the top, as on curved glass. It does not follow the pointer or the finger. */
+  --face-a: 0.2;
+  --face: radial-gradient(
+    85% 55% at 50% 0%,
+    rgb(255 255 255 / var(--face-a)),
+    rgb(255 255 255 / 0.05) 60%,
+    rgb(255 255 255 / 0) 80%
+  );
+  --tint: linear-gradient(transparent, transparent); /* see .glass--tinted */
+
+  /* Layer 4 (part 1) — light gathered at the bottom: a bright half-ellipse inside. */
+  --caustic: radial-gradient(
+    80% 34% at 50% 100%,
+    rgb(var(--caustic-hi) / 0.85),
+    rgb(var(--glow) / 0.45) 45%,
+    rgb(var(--glow) / 0) 100%
+  );
+
+  background: var(--caustic), var(--face), var(--tint);
+
+  /* Layer 2 — a dark line on the very edge: in thick glass the light at the edge bends
+     away, so the edge looks dark. */
+  --k-dark: inset 0 0 0 1.5px rgb(var(--dark-edge) / 0.8);
+
+  /* Layer 4 (part 2) — a bright line along the bottom edge and a glow at the bottom. */
+  --k-bottom:
+    inset 0 -2px 1px -0.5px rgb(var(--bottom-line) / 1),
+    inset 0 -14px 18px -9px rgb(var(--glow) / 0.85);
+
+  /* Layer 5 (part 1) — a light «lip» along the top edge. */
+  --k-lip: inset 0 4px 3px -2px rgb(255 255 255 / 0.5);
+
+  /* The thick frame of big panels: see .glass--frame. */
+  --k-frame: 0 0 #0000;
+
+  /* Layer 6 — a thin light halo, the coloured light the glass throws on the background
+     under it, and a shadow. */
+  --halo:
+    0 0 0 1px rgb(255 255 255 / 0.12),
+    0 8px 16px -6px rgb(var(--glow) / 0.9),
+    0 20px 34px -14px rgb(0 0 0 / 0.7);
+
+  /* Inner shadows: the first in the list is drawn on top, so the dark edge goes first. */
+  box-shadow: var(--k-dark), var(--k-bottom), var(--k-lip), var(--k-frame), var(--halo);
+
+  /* ONLY transform is animated: all layers shrink together and nothing lags behind.
+     Shadows, fill and rim switch instantly. */
+  transition: transform 0.22s var(--ease-press);
+}
+
+/* Layer 3 — a 2.5px light rim right inside the dark line: white at the top, cool on the
+   sides, warm at the bottom. A gradient ring cut out by a mask. */
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  border-radius: inherit;
+  padding: 2.5px;
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.9),
+    rgb(255 255 255 / 0.18) 25%,
+    rgb(var(--cool) / 0.35) 60%,
+    rgb(var(--warm) / 1) 92%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Layer 5 (part 2) — a short bright arc at the top left (about 9 to 12 o'clock). */
+.glass::after {
+  content: '';
+  position: absolute;
+  inset: 4.5px;
+  border-radius: inherit;
+  padding: 2.5px;
+  background: conic-gradient(
+    from -90deg,
+    rgb(255 255 255 / 0),
+    rgb(255 255 255 / 1) 8%,
+    rgb(255 255 255 / 0.75) 16%,
+    rgb(255 255 255 / 0) 24%,
+    rgb(255 255 255 / 0)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Layer 6 (part 2) — glowing icons. */
+.glass .ic {
+  filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.6));
+}
+
+/* ---------- variants ---------- */
+
+/* Tinted — for panels and cards with text. The background still shows through and the text
+   reads well. This is not frosting: nothing is blurred. */
+.glass--tinted {
+  --tint: linear-gradient(rgb(var(--tint-dark) / 0.45), rgb(var(--tint-dark) / 0.45));
+  --face-a: 0.08;
+  --face: radial-gradient(120% 45% at 50% 0%, rgb(255 255 255 / var(--face-a)), rgb(255 255 255 / 0) 70%);
+  --caustic: radial-gradient(70% 22% at 50% 100%, rgb(var(--glow) / 0.35), rgb(var(--glow) / 0));
+}
+
+/* Thick frame — for big panels: a second light line inside and a cool light on the left,
+   like a thick glass tray. */
+.glass--frame {
+  --k-frame:
+    inset 0 0 0 10px rgb(255 255 255 / 0.04),
+    inset 0 0 0 11px rgb(255 255 255 / 0.1),
+    inset 6px 0 10px -6px rgb(var(--cool) / 0.55);
+  --k-bottom:
+    inset 0 -2px 1px -0.5px rgb(var(--bottom-line) / 1),
+    inset 0 -18px 24px -12px rgb(var(--glow) / 0.7);
+}
+
+/* ---------- states ---------- */
+
+/* Button reset. :where() has no specificity, so the paddings of components are kept. */
+:where(button.glass) {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Press: the whole button shrinks a little, and that is all. No spring with an overshoot.
+   In quickly (0.1 s), out softer (0.22 s, the transition of .glass).
+   .is-pressed is set from JS (src/ui/glassPress.ts): on an iPhone :active does not work without JS. */
+button.glass:active,
+.glass.is-pressed,
+.tab.is-pressed {
+  transform: scale(0.96);
+  transition-duration: 0.1s;
+}
+
+/* A layer of its own for every button: while it shrinks, the edge, rim and arc move as one
+   and do not jump by a pixel at the end. */
+button.glass,
+button.tab {
+  will-change: transform;
+}
+
+/* On: the button softly lights up, in our sage green. The fill is see-through and mid-light
+   (not white), warmer towards the bottom; a thin light edge, a soft glow, a dark icon.
+   It must not jump out of the overall style. */
+.glass.is-on {
+  --face: radial-gradient(
+    95% 95% at 50% 35%,
+    rgb(var(--on-1) / 0.78),
+    rgb(var(--on-2) / 0.74) 60%,
+    rgb(var(--on-3) / 0.72)
+  );
+  --caustic: radial-gradient(80% 32% at 50% 100%, rgb(var(--on-caustic) / 0.55), rgb(var(--on-caustic) / 0));
+  --tint: linear-gradient(transparent, transparent);
+  --k-dark: inset 0 0 0 1.5px rgb(var(--on-edge) / 0.8);
+  --k-bottom: inset 0 -8px 12px -6px rgb(var(--on-bottom) / 0.45);
+  --k-lip: inset 0 4px 3px -2px rgb(255 255 255 / 0.35);
+  --halo:
+    0 0 14px 1px rgb(var(--on-halo) / 0.4),
+    0 20px 34px -14px rgb(0 0 0 / 0.6);
+  color: var(--text-on);
+}
+
+.glass.is-on::before {
+  opacity: 0.45;
+}
+
+.glass.is-on .ic {
+  filter: none;
+}
+
+/* Unavailable. The reference marks it with aria-disabled; the app's buttons may also use disabled. */
+.glass:is([aria-disabled='true'], :disabled) {
+  opacity: 0.45;
+  --halo: 0 14px 26px -14px rgb(0 0 0 / 0.5);
+  cursor: default;
+}
+
+.glass:is([aria-disabled='true'], :disabled):active {
+  transform: none;
+}
+
+.glass:is([aria-disabled='true'], :disabled) .ic {
+  filter: none;
+}
+
+/* Keyboard focus. */
+.glass:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.85);
+  outline-offset: 3px;
+}
+
+/* ---------- accessibility ---------- */
+
+/* «Reduce transparency» (Chrome and Edge; Safari does not support it yet): nearly opaque. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    --tint: linear-gradient(rgb(var(--reduced-tint) / 0.9), rgb(var(--reduced-tint) / 0.9));
+  }
+}
+
+/* Less motion: the press without animation. (The reference also stops its floating
+   background spots here; our backgrounds do not move.) */
+@media (prefers-reduced-motion: reduce) {
+  .glass {
+    transition: none;
+  }
+}
+
+/* ---------- layer switches (the showcase's «layers step by step») ---------- */
+.no-dark {
+  --k-dark: 0 0 #0000;
+}
+
+.no-rim::before {
+  display: none;
+}
+
+.no-bottom {
+  --k-bottom: 0 0 #0000;
+  --caustic: linear-gradient(transparent, transparent);
+}
+
+.no-spec {
+  --k-lip: 0 0 #0000;
+}
+
+.no-spec::after {
+  display: none;
+}
+
+.no-glow {
+  --halo: 0 0 #0000;
+}
+
+.no-glow .ic {
+  filter: none;
+}
+
+/* ---------- icons ---------- */
+.ic {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* ---------- tab bar tabs: only the active tab is glass (`tab glass is-on`) ---------- */
+.tab {
+  width: 56px;
+  height: 46px;
+  border-radius: 23px;
+  display: grid;
+  place-items: center;
+  transition: transform 0.22s var(--ease-press);
+}
+
+button.tab:not(.glass) {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
