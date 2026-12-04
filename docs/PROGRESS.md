@@ -26,3 +26,14 @@
   (PWA: 15 файлов в precache); `vite preview` + Playwright (iPhone 13) → страница рисуется, ошибок в консоли нет, SW зарегистрирован.
 - Коммит: «feat: M0 scaffold with PWA, tests and Pages deploy» (хеш — в `git log`).
 - Следующий шаг: проверить деплой на Pages, чек-лист M0 владелице.
+
+## 2026-12-04 10:35 UTC — ветка `claude/zen-cori-28k0nc` — M0 (деплой)
+
+- Сделано: ветка слита в main (fast-forward, d430860). Первый запуск «Deploy to GitHub Pages» (run 47314880008):
+  `npm ci`, `npm test`, `npm run build` на GitHub — ок; `actions/configure-pages` — ошибка «Get Pages site failed… Not Found»:
+  Pages в репозитории не включён. Попытка включить через `gh api POST repos/…/pages` → 403 от прокси среды.
+  В workflow добавлен `paths-ignore` (docs/**, *.md), чтобы коммиты только с документами не пересобирали приложение.
+- Файлы: .github/workflows/deploy.yml, docs/HANDOFF.md, docs/PROGRESS.md.
+- Команды: `npm test` → 3/3 ок (локально и в Actions).
+- Коммит: «ci: skip deploy for docs-only commits; record Pages setup step» (хеш — в `git log`).
+- Следующий шаг: владелица включает Pages → перезапуск публикации → проверка ссылки → чек-лист M0.
