@@ -549,7 +549,7 @@ svg.lucide {
   aspect-ratio: 1;
   /* Room for the leaf pointer, which hangs over the top edge. */
   margin-top: 18px;
-  transition: width 0.35s ease;
+  /* No transition on the size: when it changes, useFlip glides the wheel there with a transform. */
 }
 
 .wheel.is-compact {
@@ -659,6 +659,94 @@ svg.lucide {
   letter-spacing: 0.01em;
 }
 
+/* After a spin: the winner is lit, the rest dims; its label flies out (RevealFlyer). */
+.wheel-seg,
+.wheel-label {
+  transition:
+    opacity 0.35s ease,
+    fill 0.35s ease,
+    fill-opacity 0.35s ease;
+}
+
+.wheel.has-winner .wheel-seg:not(.is-winner),
+.wheel.has-winner .wheel-label:not(.is-winner) {
+  opacity: 0.42;
+}
+
+.wheel-seg.is-winner {
+  fill: #dcebd0;
+  fill-opacity: 0.3;
+}
+
+.wheel-outline {
+  fill: none;
+  stroke: rgb(242 248 238 / 0.9);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 2.5px rgb(214 236 196 / 0.75));
+  animation: outline-in 0.35s ease both;
+}
+
+@keyframes outline-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.wheel.is-revealing .wheel-label.is-winner {
+  opacity: 0;
+  transition-duration: 0.15s;
+}
+
+/* The flying label: a glass plate with the title, above everything (portal into <body>). */
+.reveal-flyer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  width: max-content;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+}
+
+.reveal-glass {
+  position: absolute;
+  inset: -14px -22px;
+  border-radius: 22px;
+  overflow: hidden;
+  opacity: 0;
+  background: var(--glass-fill), rgb(14 27 21 / 0.45);
+  box-shadow:
+    var(--glass-shadow),
+    0 24px 54px -16px rgb(0 0 0 / 0.7);
+}
+
+/* A glint sweeps across the plate once it is in place (delay set inline). */
+.reveal-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.2) 50%, transparent 60%) no-repeat;
+  background-size: 250% 100%;
+  background-position: 130% 0;
+  animation: glint 0.9s ease-in-out both;
+}
+
+@keyframes glint {
+  to {
+    background-position: -30% 0;
+  }
+}
+
+.reveal-text {
+  position: relative;
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text);
+  opacity: 0;
+}
+
 .spin-button {
   min-height: 74px;
   font-size: 1.5rem;
@@ -679,6 +767,13 @@ svg.lucide {
   gap: 12px;
   align-items: stretch;
   text-align: center;
+  animation: card-in 0.42s ease-out both;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .result-part {
@@ -1112,9 +1207,15 @@ svg.lucide {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wheel,
   .ring-fill,
-  .btn {
+  .btn,
+  .wheel-seg,
+  .wheel-label {
     transition: none;
+  }
+
+  .result,
+  .wheel-outline {
+    animation: none;
   }
 }

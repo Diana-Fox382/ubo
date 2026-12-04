@@ -1,8 +1,9 @@
 import { Leaf } from 'lucide-react'
-import { useId } from 'react'
+import { useId, type Ref } from 'react'
 import { WHEEL_DISC, WHEEL_INK, WHEEL_TINTS, tintIndex } from '../config/wheel'
 import { SPIN_EASING, segmentAngles, wheelLabel, type WheelEntry } from '../domain/roulette'
 import { rgba } from '../lib/color'
+import { labelAngle, labelFlipped } from './revealGeometry'
 
 /** Segments end inside a glass bezel; pegs on the bezel mark the borders between them. */
 const R = 94
@@ -55,19 +56,26 @@ interface Props {
   durationMs: number
   spinning: boolean
   compact: boolean
+  /** After a spin: the winning segment is lit and the others dim. */
+  winnerKey?: string
+  /** The winning label has flown out of the wheel (see RevealFlyer), so it is hidden here. */
+  revealing?: boolean
   onSpinEnd: () => void
+  ref?: Ref<HTMLDivElement>
 }
 
 /**
  * Frosted-glass wheel: a static disc blurs the photo behind it, the tinted segments turn
  * above it, and a static gloss, hub and leaf pointer sit on top.
  */
-export function Wheel({ entries, rotation, durationMs, spinning, compact, onSpinEnd }: Props) {
+export function Wheel({ entries, rotation, durationMs, spinning, compact, winnerKey, revealing, onSpinEnd, ref }: Props) {
   const segments = segmentAngles(entries.map((e) => e.weight))
   const gradientId = `leaf-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const many = entries.length > 1
+  const winner = (key: string) => (key === winnerKey ? ' is-winner' : '')
+  const classes = ['wheel', compact && 'is-compact', winnerKey && 'has-winner', revealing && 'is-revealing']
   return (
-    <div className={`wheel${compact ? ' is-compact' : ''}`}>
+    <div ref={ref} className={classes.filter(Boolean).join(' ')}>
       <div className="wheel-disc" style={{ backgroundColor: rgba(WHEEL_DISC.rgb, WHEEL_DISC.alpha) }} aria-hidden="true" />
       <svg
         className={`wheel-svg${spinning ? ' is-spinning' : ''}`}
@@ -82,15 +90,17 @@ export function Wheel({ entries, rotation, durationMs, spinning, compact, onSpin
         <circle r={BEZEL_R} fill="none" stroke="rgb(236 246 239 / 0.1)" strokeWidth={BEZEL_W} />
         {entries.map((entry, i) => {
           const tint = WHEEL_TINTS[tintIndex(i, entries.length)]
+          const className = `wheel-seg${winner(entry.key)}`
           return many ? (
             <path
               key={entry.key}
+              className={className}
               d={slicePath(segments[i].start, segments[i].end)}
               fill={tint.rgb}
               fillOpacity={tint.alpha}
             />
           ) : (
-            <circle key={entry.key} r={R} fill={tint.rgb} fillOpacity={tint.alpha} />
+            <circle key={entry.key} className={className} r={R} fill={tint.rgb} fillOpacity={tint.alpha} />
           )
         })}
         {many &&
@@ -110,6 +120,14 @@ export function Wheel({ entries, rotation, durationMs, spinning, compact, onSpin
             )
           })}
         <circle r={R} fill="none" stroke="rgb(236 246 239 / 0.32)" strokeWidth="0.55" />
+        {winnerKey &&
+          entries.map((entry, i) =>
+            entry.key !== winnerKey ? null : many ? (
+              <path key="outline" className="wheel-outline" d={slicePath(segments[i].start, segments[i].end)} />
+            ) : (
+              <circle key="outline" className="wheel-outline" r={R} />
+            ),
+          )}
         {many &&
           segments.map((seg) => {
             const [x, y] = polar(seg.start, BEZEL_R)
@@ -131,14 +149,14 @@ export function Wheel({ entries, rotation, durationMs, spinning, compact, onSpin
           if (span < MIN_LABEL_DEG) return null
           const mid = many ? (start + end) / 2 : 90
           // Keep labels upright on screen at the current rotation.
-          const screenMid = (((mid + rotation) % 360) + 360) % 360
-          const flip = screenMid > 180
+          const flip = labelFlipped(mid, rotation)
           const lines = labelLines(wheelLabel(entry), span)
           return (
             <g key={`label-${entry.key}`} transform={`rotate(${mid})`}>
               <text
-                className="wheel-label"
+                className={`wheel-label${winner(entry.key)}`}
                 data-key={entry.key}
+                data-angle={labelAngle(mid, rotation)}
                 fill={WHEEL_INK}
                 x={0}
                 y={-LABEL_AT}

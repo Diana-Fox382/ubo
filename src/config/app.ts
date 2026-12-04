@@ -30,3 +30,12 @@ export const SPIN_CURVE = [0.12, 0.8, 0.18, 1] as const
 
 /** Spin clicks closer than this (ms) are merged: a quick rattle at full speed instead of a buzz. */
 export const SPIN_TICK_MIN_GAP_MS = 45
+
+/**
+ * After the wheel stops, the winning label flies out to a close-up (FLY), stays there (HOLD),
+ * then lands as the result card's title (LAND) while the wheel shrinks (RESIZE).
+ */
+export const REVEAL_FLY_MS = 850
+export const REVEAL_HOLD_MS = 700
+export const REVEAL_LAND_MS = 480
+export const WHEEL_RESIZE_MS = 440

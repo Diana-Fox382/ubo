@@ -1,16 +1,19 @@
 import { ArrowRight, Dices, Lightbulb, Pencil } from 'lucide-react'
+import type { Ref } from 'react'
 import { DURATION_OPTIONS_MIN } from '../config/app'
 import type { TargetView } from '../domain/roulette'
 
 interface Props {
   view: TargetView
+  /** The title, for the label flying in from the wheel to land on. */
+  titleRef?: Ref<HTMLHeadingElement>
   minutes: number
   onMinutes: (m: number) => void
   onStart: () => void
   onRespin: () => void
 }
 
-export function ResultCard({ view, minutes, onMinutes, onStart, onRespin }: Props) {
+export function ResultCard({ view, titleRef, minutes, onMinutes, onStart, onRespin }: Props) {
   return (
     <section className="card result" aria-live="polite">
       <p className="eyebrow">
@@ -22,7 +25,9 @@ export function ResultCard({ view, minutes, onMinutes, onStart, onRespin }: Prop
           (view.room ?? 'Зона')
         )}
       </p>
-      <h2 className="result-title">{view.title}</h2>
+      <h2 ref={titleRef} className="result-title">
+        {view.title}
+      </h2>
       {view.part && <p className="result-part">→ {view.part}</p>}
       {view.hint && (
         <p className="result-hint">
