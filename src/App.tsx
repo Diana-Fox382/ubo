@@ -1,13 +1,21 @@
-import { formatBuildInfo } from './lib/buildInfo'
+import { useRoute } from './hooks/useRoute'
+import { BottomNav } from './ui/BottomNav'
 import { Home } from './ui/Home'
+import { SettingsScreen } from './ui/SettingsScreen'
+import { TasksScreen } from './ui/TasksScreen'
+import { ZonesScreen } from './ui/ZonesScreen'
 
 export default function App() {
+  const route = useRoute()
   return (
     <div className="app">
       <main className="screen">
-        <Home />
+        {route === 'home' && <Home />}
+        {route === 'tasks' && <TasksScreen />}
+        {route === 'zones' && <ZonesScreen />}
+        {route === 'settings' && <SettingsScreen />}
       </main>
-      <footer className="build">{formatBuildInfo(__APP_VERSION__, __BUILD_TIME__)}</footer>
+      <BottomNav route={route} />
     </div>
   )
 }
