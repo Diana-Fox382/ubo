@@ -27,7 +27,7 @@ export function SettingsScreen() {
       <section className="card stack">
         <Switch
           label="Звук"
-          hint="сигнал в конце таймера и после вращения"
+          hint="щелчки рулетки, сигнал после вращения и в конце таймера"
           checked={settings.soundOn}
           onChange={(soundOn) => {
             set({ soundOn })

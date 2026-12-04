@@ -1,7 +1,7 @@
 /**
- * Generated sounds (no audio files): a short chime for the spin result and a longer one
- * at the end of the timer. Browsers only allow sound after a tap, so `unlockAudio()`
- * must be called from a button handler first.
+ * Generated sounds (no audio files): clicks while the wheel spins, a short chime for the spin
+ * result and a longer one at the end of the timer. Browsers only allow sound after a tap,
+ * so `unlockAudio()` must be called from a button handler first.
  *
  * The end chime is also scheduled ahead of time on the audio clock: this gives it a
  * chance to play on time even when the screen is locked or the app is in the background.
@@ -98,4 +98,88 @@ export function cancelEndChime(): void {
 /** True if the chime for this end time is playing, has played, or is still going to play. */
 export function endChimeCovered(endsAt: number): boolean {
   return scheduled !== null && scheduled.endsAt === endsAt && ctx?.state === 'running'
+}
+
+// ---------- spin clicks ----------
+
+let tickBuffer: AudioBuffer | null = null
+let ticking: AudioBufferSourceNode[] = []
+let tickOut: GainNode | null = null
+/** Bumped by every stop, so a click schedule waiting for the audio to wake up can tell it is stale. */
+let spinRun = 0
+
+/** A short wooden «tok», like the flapper of a prize wheel (60 ms, generated once). */
+function makeTick(audio: AudioContext): AudioBuffer {
+  const rate = audio.sampleRate
+  const buffer = audio.createBuffer(1, Math.round(rate * 0.06), rate)
+  const data = buffer.getChannelData(0)
+  let seed = 7
+  for (let i = 0; i < data.length; i++) {
+    const t = i / rate
+    seed = (seed * 16807) % 2147483647
+    const noise = (seed / 2147483647) * 2 - 1
+    data[i] =
+      0.55 * Math.exp(-t / 0.012) * Math.sin(2 * Math.PI * 1150 * t) +
+      0.25 * Math.exp(-t / 0.006) * Math.sin(2 * Math.PI * 2650 * t) +
+      0.2 * Math.exp(-t / 0.0025) * noise
+  }
+  return buffer
+}
+
+function scheduleTicks(audio: AudioContext, times: number[], lateMs: number): void {
+  tickBuffer ??= makeTick(audio)
+  // Measured in Chromium: the CSS spin starts about one frame after this call.
+  const start = audio.currentTime + 0.01 - lateMs / 1000
+  const out = audio.createGain()
+  out.gain.value = 0.5
+  out.connect(audio.destination)
+  tickOut = out
+  times.forEach((ms, i) => {
+    const when = start + ms / 1000
+    if (when < audio.currentTime) return
+    // Clicks in the fast part are quieter, like a flapper with no time to spring back.
+    const gap = i === 0 ? Infinity : ms - times[i - 1]
+    const gain = audio.createGain()
+    gain.gain.value = Math.min(1, Math.max(0.45, gap / 140))
+    const src = audio.createBufferSource()
+    src.buffer = tickBuffer
+    src.playbackRate.value = 0.96 + Math.random() * 0.08
+    src.connect(gain).connect(out)
+    src.start(when)
+    ticking.push(src)
+  })
+}
+
+/**
+ * Clicks at the given moments (ms from now), replacing earlier spin clicks. Right after the
+ * first tap the audio may still be waking up: then the clicks start once it is running,
+ * skipping the moments already gone.
+ */
+export function playSpinTicks(times: number[]): void {
+  stopSpinTicks()
+  const audio = ctx
+  if (!audio || times.length === 0) return
+  const run = spinRun
+  const asked = performance.now()
+  const go = () => {
+    if (run === spinRun && audio.state === 'running') scheduleTicks(audio, times, performance.now() - asked)
+  }
+  if (audio.state === 'running') go()
+  else audio.resume().then(go, () => {})
+}
+
+/** Silences spin clicks that have not played yet (e.g. the roulette screen was left). */
+export function stopSpinTicks(): void {
+  spinRun++
+  for (const src of ticking) {
+    try {
+      src.stop()
+      src.disconnect()
+    } catch {
+      // already finished
+    }
+  }
+  ticking = []
+  tickOut?.disconnect()
+  tickOut = null
 }

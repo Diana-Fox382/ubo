@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { DAY_MS, MAX_STALE_DAYS } from '../config/app'
+import { DAY_MS, MAX_STALE_DAYS, SPIN_MS, SPIN_TICK_MIN_GAP_MS } from '../config/app'
 import { addTask, completeTask } from './actions'
 import {
+  SPIN_EASING,
   TASK_WEIGHT,
   buildWheel,
   describeTarget,
@@ -9,6 +10,7 @@ import {
   pickWeightedIndex,
   segmentAngles,
   spin,
+  spinTickTimes,
   stalestPart,
   targetLabel,
   zoneWeight,
@@ -186,5 +188,70 @@ describe('wheel geometry', () => {
         }
       }
     }
+  })
+})
+
+describe('spin clicks', () => {
+  const linear = (p: number) => p
+  /** Distance (degrees) from the wheel point under the pointer to the nearest segment edge. */
+  const edgeDistance = (rot: number, starts: number[]) => {
+    const under = (((-rot % 360) + 360) % 360)
+    return Math.min(...starts.map((a) => Math.min(Math.abs(under - a), 360 - Math.abs(under - a))))
+  }
+
+  it('one click per edge passing the pointer, in order, inside the spin', () => {
+    const segs = segmentAngles([1, 1, 1, 1]) // edges at 0, 90, 180, 270
+    const times = spinTickTimes(segs, 0, 765, 1000, linear)
+    // Rotations 90, 180, …, 720 bring an edge under the pointer: 8 clicks.
+    expect(times).toHaveLength(8)
+    expect(times[0]).toBeCloseTo((90 / 765) * 1000)
+    expect(times.at(-1)).toBeCloseTo((720 / 765) * 1000)
+  })
+
+  it('with the real curve, every click happens exactly when an edge is under the pointer', () => {
+    const segs = segmentAngles([3, 1, 5, 2, 7, 4])
+    const from = 123.4
+    const to = landingRotation(from, segs[2], () => 0.5)
+    const times = spinTickTimes(segs, from, to, SPIN_MS, SPIN_EASING.timeOf)
+    expect(times.length).toBeGreaterThanOrEqual(6 * 5)
+    expect(times.length).toBeLessThanOrEqual(6 * 6)
+    for (const t of times) {
+      const rot = from + (to - from) * SPIN_EASING.at(t / SPIN_MS)
+      expect(edgeDistance(rot, segs.map((g) => g.start))).toBeLessThan(1e-6)
+    }
+  })
+
+  it('even segments: a steady rattle, then every edge, and the rhythm only slows down', () => {
+    const segs = segmentAngles(new Array(15).fill(1))
+    const to = landingRotation(0, segs[0], () => 0.5)
+    const all = spinTickTimes(segs, 0, to, SPIN_MS, SPIN_EASING.timeOf)
+    const ticks = spinTickTimes(segs, 0, to, SPIN_MS, SPIN_EASING.timeOf, SPIN_TICK_MIN_GAP_MS)
+    const gaps = ticks.slice(1).map((t, i) => t - ticks[i])
+    expect(gaps[0]).toBeCloseTo(SPIN_TICK_MIN_GAP_MS, 6)
+    gaps.forEach((g, i) => {
+      expect(g).toBeGreaterThanOrEqual(SPIN_TICK_MIN_GAP_MS - 1e-6)
+      if (i > 0) expect(g).toBeGreaterThanOrEqual(gaps[i - 1] - 1e-6)
+    })
+    expect(gaps.at(-1)!).toBeGreaterThan(SPIN_TICK_MIN_GAP_MS * 5)
+    // After the rattle, every click is a real edge, and the last edge is never dropped.
+    const firstEdge = ticks.findIndex((t) => all.includes(t))
+    expect(ticks.slice(firstEdge).every((t) => all.includes(t))).toBe(true)
+    expect(ticks.at(-1)).toBe(all.at(-1))
+    expect(ticks.at(-1)!).toBeLessThan(SPIN_MS)
+    expect(ticks[0]).toBeGreaterThanOrEqual(all[0] - 1e-9)
+  })
+
+  it('uneven segments (a zone cleaned yesterday is tiny): no two clicks closer than the gap', () => {
+    const segs = segmentAngles([15, 1, 15, 2, 15, 15, 1, 45])
+    const to = landingRotation(37, segs[3], () => 0.3)
+    const ticks = spinTickTimes(segs, 37, to, SPIN_MS, SPIN_EASING.timeOf, SPIN_TICK_MIN_GAP_MS)
+    expect(ticks.length).toBeGreaterThan(10)
+    ticks.slice(1).forEach((t, i) => expect(t - ticks[i]).toBeGreaterThanOrEqual(SPIN_TICK_MIN_GAP_MS - 1e-6))
+  })
+
+  it('no clicks without movement', () => {
+    expect(spinTickTimes(segmentAngles([1, 1]), 100, 100, 1000, linear)).toEqual([])
+    expect(spinTickTimes(segmentAngles([1, 1]), 0, 720, 0, linear)).toEqual([])
+    expect(spinTickTimes([], 0, 720, 1000, linear)).toEqual([])
   })
 })

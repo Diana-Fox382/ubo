@@ -20,3 +20,13 @@ export const END_SOUND_GRACE_MS = 5000
 
 export const MINUTE_MS = 60_000
 export const DAY_MS = 24 * 60 * MINUTE_MS
+
+/** Spin animation length (ms); shorter when the phone asks for reduced motion. */
+export const SPIN_MS = 3800
+export const SPIN_MS_REDUCED = 600
+
+/** The spin's CSS easing curve, cubic-bezier(x1, y1, x2, y2): fast start, long soft stop. */
+export const SPIN_CURVE = [0.12, 0.8, 0.18, 1] as const
+
+/** Spin clicks closer than this (ms) are merged: a quick rattle at full speed instead of a buzz. */
+export const SPIN_TICK_MIN_GAP_MS = 45

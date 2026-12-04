@@ -1,4 +1,5 @@
-import { DAY_MS, MAX_STALE_DAYS, TASK_WEIGHT_FACTOR } from '../config/app'
+import { DAY_MS, MAX_STALE_DAYS, SPIN_CURVE, TASK_WEIGHT_FACTOR } from '../config/app'
+import { cubicBezier } from '../lib/easing'
 import type { AppState, Part, Target, Zone } from './types'
 
 /** Chance weight of a zone: 1 + days since last cleaning, capped; never cleaned = cap. */
@@ -165,4 +166,56 @@ export function landingRotation(current: number, seg: Segment, rnd: () => number
   const wanted = (((-point % 360) + 360) % 360)
   const delta = (((wanted - (base % 360)) % 360) + 360) % 360
   return base + delta
+}
+
+/** The spin animation's easing; the wheel's CSS transition and the click sound both use it. */
+export const SPIN_EASING = cubicBezier(...SPIN_CURVE)
+
+/**
+ * Moments (ms after the spin starts) for the click sound of a spin from rotation `from` to `to`
+ * (degrees, clockwise) over `durationMs` along `timeOf` (time fraction at which a progress
+ * fraction is reached). A click is a segment edge passing the pointer at the top.
+ *
+ * With `minGapMs`, no two clicks are closer than that. While the edges pass faster (on average
+ * over a turn, and the next one too), the clicks are a steady rattle at that fastest rate,
+ * ending on the first edge slow enough to follow: so the rhythm only ever slows down. From there
+ * every edge clicks, except one closer than `minGapMs` to the previous click (a tiny segment).
+ */
+export function spinTickTimes(
+  segments: Segment[],
+  from: number,
+  to: number,
+  durationMs: number,
+  timeOf: (progress: number) => number,
+  minGapMs = 0,
+): number[] {
+  const span = to - from
+  if (!(span > 0) || !(durationMs > 0)) return []
+  const edges: number[] = []
+  for (const seg of segments) {
+    // The edge at wheel angle a is under the pointer when rotation ≡ -a (mod 360).
+    const residue = (((-seg.start % 360) + 360) % 360)
+    let rot = residue + 360 * (Math.floor((from - residue) / 360) + 1)
+    for (; rot < to; rot += 360) edges.push(timeOf((rot - from) / span) * durationMs)
+  }
+  edges.sort((a, b) => a - b)
+  if (!(minGapMs > 0) || edges.length < 2) return edges
+
+  const last = edges.length - 1
+  const meanGap = (i: number) => {
+    const k = Math.min(i + segments.length, last)
+    return k > i ? (edges[k] - edges[i]) / (k - i) : Infinity
+  }
+  const follow = edges.findIndex((t, i) => i === last || (edges[i + 1] - t >= minGapMs && meanGap(i) >= minGapMs))
+  const ticks: number[] = []
+  for (let t = edges[follow] - minGapMs; t >= edges[0] - 1e-9; t -= minGapMs) ticks.push(t)
+  ticks.reverse()
+  let prev = -Infinity
+  for (let i = follow; i <= last; i++) {
+    if (edges[i] - prev >= minGapMs) {
+      ticks.push(edges[i])
+      prev = edges[i]
+    }
+  }
+  return ticks
 }

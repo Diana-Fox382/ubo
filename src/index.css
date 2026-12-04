@@ -475,7 +475,7 @@ svg.lucide {
   width: 100%;
   height: 100%;
   display: block;
-  transition: transform 3.8s cubic-bezier(0.12, 0.8, 0.18, 1);
+  /* The spin transition is set inline (Wheel.tsx): the click sound follows the same curve. */
   filter: drop-shadow(0 16px 34px rgb(0 0 0 / 0.4));
 }
 
@@ -935,9 +935,6 @@ svg.lucide {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wheel-svg {
-    transition-duration: 0.6s;
-  }
   .wheel,
   .ring-fill,
   .btn {

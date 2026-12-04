@@ -1,4 +1,4 @@
-import { segmentAngles, type WheelEntry } from '../domain/roulette'
+import { SPIN_EASING, segmentAngles, type WheelEntry } from '../domain/roulette'
 import { inkFor } from '../lib/color'
 
 /** Botanical tones, alternating light and dark so neighbours stay distinct. */
@@ -50,12 +50,14 @@ interface Props {
   entries: WheelEntry[]
   /** Current rotation in degrees (clockwise); changing it animates the spin. */
   rotation: number
+  /** Spin animation length; the click sound is timed to the same curve. */
+  durationMs: number
   spinning: boolean
   compact: boolean
   onSpinEnd: () => void
 }
 
-export function Wheel({ entries, rotation, spinning, compact, onSpinEnd }: Props) {
+export function Wheel({ entries, rotation, durationMs, spinning, compact, onSpinEnd }: Props) {
   const segments = segmentAngles(entries.map((e) => e.weight))
   return (
     <div className={`wheel${compact ? ' is-compact' : ''}`}>
@@ -63,7 +65,7 @@ export function Wheel({ entries, rotation, spinning, compact, onSpinEnd }: Props
       <svg
         className={`wheel-svg${spinning ? ' is-spinning' : ''}`}
         viewBox="-100 -100 200 200"
-        style={{ transform: `rotate(${rotation}deg)` }}
+        style={{ transform: `rotate(${rotation}deg)`, transition: `transform ${durationMs}ms ${SPIN_EASING.css}` }}
         onTransitionEnd={(e) => {
           if (e.propertyName === 'transform') onSpinEnd()
         }}

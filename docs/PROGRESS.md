@@ -154,3 +154,25 @@
   docs/{SPEC,DECISIONS,HANDOFF,PROGRESS}.md, README.md.
 - Коммиты: «feat(design): owner's background photos with a picker in Settings», «fix(nav): …» (хеши — в `git log`).
 - Следующий шаг: звук рулетки (см. HANDOFF).
+
+## 2026-12-04 13:14 UTC — ветка `claude/zen-cori-28k0nc` — звук рулетки
+
+- Деплой фото фона: cf6c88d, run 47340694102 — success.
+- Сделано: `src/lib/easing.ts` (cubic-bezier: прогресс по времени и обратная функция); `spinTickTimes` и `SPIN_EASING`
+  в `src/domain/roulette.ts`; константы `SPIN_MS`, `SPIN_MS_REDUCED`, `SPIN_CURVE`, `SPIN_TICK_MIN_GAP_MS` в config;
+  `playSpinTicks` / `stopSpinTicks` в `src/lib/sound.ts` (сгенерированный «деревянный» щелчок, очередь на часах
+  AudioContext, ожидание «пробуждения» звука); Roulette.tsx — одна длительность на анимацию, запасной таймер и щелчки,
+  обрыв щелчков при уходе с экрана; Wheel.tsx — переход задаётся из кода; из CSS убраны кривая и 0.6s для reduced motion;
+  подсказка «Звук» в настройках.
+- Первый вариант (пропуск слишком близких щелчков) дал скачок ритма 81 → 45 мс на замедлении → заменён на
+  «ровная трещотка, потом каждая граница»; тесты: ритм только замедляется (ровные сектора), ≥ 45 мс между щелчками
+  (неровные сектора), каждый щелчок после трещотки — ровно на границе.
+- Команды: `npm test` → 12 файлов, 83 теста ок; `npm run lint` → ок; `npm run build` → ок (precache 21, 694 КБ).
+- Playwright (412×915): щелчки перехватом `AudioBufferSourceNode.start` против поворота колеса по кадрам (getComputedStyle):
+  37–38 щелчков, интервалы 45 … 45, 46, 49, 54 … 282, 466 мс; ошибка синхронизации 0…+4 мс (было −17…−20 мс при запасе
+  30 мс → запас 10 мс). Звук выкл. → 0 щелчков и 0 нот; уход во «Задачи» на 0,3 с → все щелчки остановлены;
+  reduced motion → переход 600ms, 10 щелчков; аудио «running» уже на первом касании. Ошибок на странице нет.
+- Файлы: src/lib/{easing,easing.test,sound}.ts, src/domain/roulette(.test).ts, src/config/app.ts,
+  src/ui/{Roulette,Wheel,SettingsScreen}.tsx, src/index.css, README.md, docs/{DECISIONS,HANDOFF,PROGRESS}.md.
+- Коммит: «feat(roulette): wheel clicks in sync with the spin» (хеш — в `git log`).
+- Следующий шаг: мелочи оформления (иконка, theme-color, конфетти) — см. HANDOFF.
