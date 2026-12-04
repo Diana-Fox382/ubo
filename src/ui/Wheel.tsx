@@ -68,7 +68,17 @@ interface Props {
  * Frosted-glass wheel: a static disc blurs the photo behind it, the tinted segments turn
  * above it, and a static gloss, hub and leaf pointer sit on top.
  */
-export function Wheel({ entries, rotation, durationMs, spinning, compact, winnerKey, revealing, onSpinEnd, ref }: Props) {
+export function Wheel({
+  entries,
+  rotation,
+  durationMs,
+  spinning,
+  compact,
+  winnerKey,
+  revealing,
+  onSpinEnd,
+  ref,
+}: Props) {
   const segments = segmentAngles(entries.map((e) => e.weight))
   const gradientId = `leaf-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const many = entries.length > 1
@@ -76,111 +86,121 @@ export function Wheel({ entries, rotation, durationMs, spinning, compact, winner
   const classes = ['wheel', compact && 'is-compact', winnerKey && 'has-winner', revealing && 'is-revealing']
   return (
     <div ref={ref} className={classes.filter(Boolean).join(' ')}>
-      <div className="wheel-disc" style={{ backgroundColor: rgba(WHEEL_DISC.rgb, WHEEL_DISC.alpha) }} aria-hidden="true" />
-      <svg
-        className={`wheel-svg${spinning ? ' is-spinning' : ''}`}
-        viewBox="-100 -100 200 200"
-        style={{ transform: `rotate(${rotation}deg)`, transition: `transform ${durationMs}ms ${SPIN_EASING.css}` }}
-        onTransitionEnd={(e) => {
-          if (e.propertyName === 'transform') onSpinEnd()
-        }}
-        role="img"
-        aria-label="Колесо зон уборки"
-      >
-        <circle r={BEZEL_R} fill="none" stroke="rgb(236 246 239 / 0.1)" strokeWidth={BEZEL_W} />
-        {entries.map((entry, i) => {
-          const tint = WHEEL_TINTS[tintIndex(i, entries.length)]
-          const className = `wheel-seg${winner(entry.key)}`
-          return many ? (
-            <path
-              key={entry.key}
-              className={className}
-              d={slicePath(segments[i].start, segments[i].end)}
-              fill={tint.rgb}
-              fillOpacity={tint.alpha}
-            />
-          ) : (
-            <circle key={entry.key} className={className} r={R} fill={tint.rgb} fillOpacity={tint.alpha} />
-          )
-        })}
-        {many &&
-          segments.map((seg) => {
-            const [x0, y0] = polar(seg.start, HUB_R - 1)
-            const [x1, y1] = polar(seg.start, R)
-            return (
-              <line
-                key={`sep-${seg.start}`}
-                x1={x0}
-                y1={y0}
-                x2={x1}
-                y2={y1}
-                stroke="rgb(236 246 239 / 0.3)"
-                strokeWidth="0.55"
+      <div
+        className="wheel-disc"
+        style={{ backgroundColor: rgba(WHEEL_DISC.rgb, WHEEL_DISC.alpha) }}
+        aria-hidden="true"
+      />
+      {/* The rotor clips the turning square's empty corners: sticking out of the screen, they would make phones zoom out. */}
+      <div className="wheel-rotor">
+        <svg
+          className={`wheel-svg${spinning ? ' is-spinning' : ''}`}
+          viewBox="-100 -100 200 200"
+          style={{
+            transform: `rotate(${rotation}deg)`,
+            transition: `transform ${durationMs}ms ${SPIN_EASING.css}`,
+          }}
+          onTransitionEnd={(e) => {
+            if (e.propertyName === 'transform') onSpinEnd()
+          }}
+          role="img"
+          aria-label="Колесо зон уборки"
+        >
+          <circle r={BEZEL_R} fill="none" stroke="rgb(236 246 239 / 0.1)" strokeWidth={BEZEL_W} />
+          {entries.map((entry, i) => {
+            const tint = WHEEL_TINTS[tintIndex(i, entries.length)]
+            const className = `wheel-seg${winner(entry.key)}`
+            return many ? (
+              <path
+                key={entry.key}
+                className={className}
+                d={slicePath(segments[i].start, segments[i].end)}
+                fill={tint.rgb}
+                fillOpacity={tint.alpha}
               />
-            )
-          })}
-        <circle r={R} fill="none" stroke="rgb(236 246 239 / 0.32)" strokeWidth="0.55" />
-        {winnerKey &&
-          entries.map((entry, i) =>
-            entry.key !== winnerKey ? null : many ? (
-              <path key="outline" className="wheel-outline" d={slicePath(segments[i].start, segments[i].end)} />
             ) : (
-              <circle key="outline" className="wheel-outline" r={R} />
-            ),
-          )}
-        {many &&
-          segments.map((seg) => {
-            const [x, y] = polar(seg.start, BEZEL_R)
-            return (
-              <circle
-                key={`peg-${seg.start}`}
-                cx={x}
-                cy={y}
-                r={PEG_R}
-                fill="#eef3ea"
-                stroke="rgb(8 18 13 / 0.45)"
-                strokeWidth="0.5"
-              />
+              <circle key={entry.key} className={className} r={R} fill={tint.rgb} fillOpacity={tint.alpha} />
             )
           })}
-        {entries.map((entry, i) => {
-          const { start, end } = segments[i]
-          const span = end - start
-          if (span < MIN_LABEL_DEG) return null
-          const mid = many ? (start + end) / 2 : 90
-          // Keep labels upright on screen at the current rotation.
-          const flip = labelFlipped(mid, rotation)
-          const lines = labelLines(wheelLabel(entry), span)
-          return (
-            <g key={`label-${entry.key}`} transform={`rotate(${mid})`}>
-              <text
-                className={`wheel-label${winner(entry.key)}`}
-                data-key={entry.key}
-                data-angle={labelAngle(mid, rotation)}
-                fill={WHEEL_INK}
-                x={0}
-                y={-LABEL_AT}
-                transform={`rotate(${flip ? 90 : -90} 0 ${-LABEL_AT})`}
-                textAnchor={flip ? 'start' : 'end'}
-                dominantBaseline="middle"
-              >
-                {lines.length === 1 ? (
-                  lines[0]
-                ) : (
-                  <>
-                    <tspan x={0} dy="-0.55em">
-                      {lines[0]}
-                    </tspan>
-                    <tspan x={0} dy="1.1em">
-                      {lines[1]}
-                    </tspan>
-                  </>
-                )}
-              </text>
-            </g>
-          )
-        })}
-      </svg>
+          {many &&
+            segments.map((seg) => {
+              const [x0, y0] = polar(seg.start, HUB_R - 1)
+              const [x1, y1] = polar(seg.start, R)
+              return (
+                <line
+                  key={`sep-${seg.start}`}
+                  x1={x0}
+                  y1={y0}
+                  x2={x1}
+                  y2={y1}
+                  stroke="rgb(236 246 239 / 0.3)"
+                  strokeWidth="0.55"
+                />
+              )
+            })}
+          <circle r={R} fill="none" stroke="rgb(236 246 239 / 0.32)" strokeWidth="0.55" />
+          {winnerKey &&
+            entries.map((entry, i) =>
+              entry.key !== winnerKey ? null : many ? (
+                <path key="outline" className="wheel-outline" d={slicePath(segments[i].start, segments[i].end)} />
+              ) : (
+                <circle key="outline" className="wheel-outline" r={R} />
+              ),
+            )}
+          {many &&
+            segments.map((seg) => {
+              const [x, y] = polar(seg.start, BEZEL_R)
+              return (
+                <circle
+                  key={`peg-${seg.start}`}
+                  cx={x}
+                  cy={y}
+                  r={PEG_R}
+                  fill="#eef3ea"
+                  stroke="rgb(8 18 13 / 0.45)"
+                  strokeWidth="0.5"
+                />
+              )
+            })}
+          {entries.map((entry, i) => {
+            const { start, end } = segments[i]
+            const span = end - start
+            if (span < MIN_LABEL_DEG) return null
+            const mid = many ? (start + end) / 2 : 90
+            // Keep labels upright on screen at the current rotation.
+            const flip = labelFlipped(mid, rotation)
+            const lines = labelLines(wheelLabel(entry), span)
+            return (
+              <g key={`label-${entry.key}`} transform={`rotate(${mid})`}>
+                <text
+                  className={`wheel-label${winner(entry.key)}`}
+                  data-key={entry.key}
+                  data-angle={labelAngle(mid, rotation)}
+                  fill={WHEEL_INK}
+                  x={0}
+                  y={-LABEL_AT}
+                  transform={`rotate(${flip ? 90 : -90} 0 ${-LABEL_AT})`}
+                  textAnchor={flip ? 'start' : 'end'}
+                  dominantBaseline="middle"
+                >
+                  {lines.length === 1 ? (
+                    lines[0]
+                  ) : (
+                    <>
+                      <tspan x={0} dy="-0.55em">
+                        {lines[0]}
+                      </tspan>
+                      <tspan x={0} dy="1.1em">
+                        {lines[1]}
+                      </tspan>
+                    </>
+                  )}
+                </text>
+              </g>
+            )
+          })}
+        </svg>
+      </div>
       <div className="wheel-gloss" aria-hidden="true" />
       <div className="wheel-hub" aria-hidden="true">
         <Leaf strokeWidth={1.75} />

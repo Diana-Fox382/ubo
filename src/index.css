@@ -579,8 +579,15 @@ svg.lucide {
     0 0 46px rgb(180 210 160 / 0.08);
 }
 
-.wheel-svg {
+/* Holds the turning SVG; its square corners (empty) are clipped, so they never widen the page. */
+.wheel-rotor {
   position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.wheel-svg {
   width: 100%;
   height: 100%;
   display: block;
@@ -662,10 +669,7 @@ svg.lucide {
 /* After a spin: the winner is lit, the rest dims; its label flies out (RevealFlyer). */
 .wheel-seg,
 .wheel-label {
-  transition:
-    opacity 0.35s ease,
-    fill 0.35s ease,
-    fill-opacity 0.35s ease;
+  transition: opacity 0.35s ease;
 }
 
 .wheel.has-winner .wheel-seg:not(.is-winner),
@@ -673,15 +677,11 @@ svg.lucide {
   opacity: 0.42;
 }
 
-.wheel-seg.is-winner {
-  fill: #dcebd0;
-  fill-opacity: 0.3;
-}
-
+/* The winner keeps its own glass tint (its label stays as readable as at rest): a bright outline marks it. */
 .wheel-outline {
   fill: none;
-  stroke: rgb(242 248 238 / 0.9);
-  stroke-width: 0.9;
+  stroke: rgb(242 248 238 / 0.92);
+  stroke-width: 1;
   stroke-linejoin: round;
   filter: drop-shadow(0 0 2.5px rgb(214 236 196 / 0.75));
   animation: outline-in 0.35s ease both;

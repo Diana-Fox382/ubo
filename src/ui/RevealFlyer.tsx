@@ -66,7 +66,7 @@ export function RevealFlyer({ title, winnerKey, wheel, target, onCloseUp, onLand
       from = { x: centre.x, y: wr.top + wr.height * 0.22, angle: 0, scale: 0.2 }
     }
     const padX = (glass.current.offsetWidth - w) / 2
-    const to: Pose = { ...centre, angle: 0, scale: closeUpScale(w, padX, window.innerWidth) }
+    const to: Pose = { ...centre, angle: 0, scale: closeUpScale(w, padX, document.documentElement.clientWidth) }
     closeUp.current = to
     el.animate(
       [
