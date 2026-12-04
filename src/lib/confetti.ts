@@ -7,7 +7,8 @@ export function celebrate(): void {
     spread: 80,
     startVelocity: 45,
     origin: { y: 0.65 },
-    colors: ['#ffb84d', '#7cd4c4', '#f28fad', '#9db4ff', '#f2f0ea'],
+    // Sage, moss, sand and a little clover pink, from the botanical palette.
+    colors: ['#dbe9cb', '#bcd3a8', '#8ea47d', '#d6c7a6', '#eef3ea', '#e6b8c4'],
     disableForReducedMotion: true,
   })
 }

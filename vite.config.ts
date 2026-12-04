@@ -33,8 +33,8 @@ export default defineConfig({
         short_name: 'UBO',
         description: 'Уборка маленькими порциями: рулетка зон, таймер и награды.',
         lang: 'ru',
-        theme_color: '#14161f',
-        background_color: '#14161f',
+        theme_color: '#0f1d17',
+        background_color: '#0f1d17',
         display: 'standalone',
         orientation: 'portrait',
         icons: [

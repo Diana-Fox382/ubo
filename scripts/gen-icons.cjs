@@ -7,8 +7,10 @@ const root = process.argv[2]
 const svg = fs.readFileSync(path.join(root, 'public/favicon.svg'), 'utf8')
 // Full-bleed variant (no rounded corners, content shrunk into the maskable safe zone).
 const inner = svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<rect[^>]*\/>/, '')
+// The background colour is taken from the icon's own rounded square.
+const bg = svg.match(/<rect[^>]*fill="([^"]+)"/)[1]
 const fullBleed = (scale) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" fill="#14161f"/>
+<rect width="512" height="512" fill="${bg}"/>
 <g transform="translate(256 256) scale(${scale}) translate(-256 -256)">${inner}</g></svg>`
 const jobs = [
   ['pwa-192.png', 192, svg],

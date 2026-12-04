@@ -176,3 +176,13 @@
   src/ui/{Roulette,Wheel,SettingsScreen}.tsx, src/index.css, README.md, docs/{DECISIONS,HANDOFF,PROGRESS}.md.
 - Коммит: «feat(roulette): wheel clicks in sync with the spin» (хеш — в `git log`).
 - Следующий шаг: мелочи оформления (иконка, theme-color, конфетти) — см. HANDOFF.
+
+## 2026-12-04 13:16 UTC — ветка `claude/zen-cori-28k0nc` — иконка и цвета в зелёной гамме
+
+- Деплой звука рулетки: 618ca6d, run 47341938574 — success.
+- Сделано: public/favicon.svg перекрашена (ботанические цвета колеса, фон #0f1d17); scripts/gen-icons.cjs берёт цвет фона
+  из иконки; PNG-иконки перерисованы (`node scripts/gen-icons.cjs .`, просмотрены); theme-color в index.html и
+  theme_color/background_color манифеста → #0f1d17; цвета конфетти из палитры.
+- Команды: `npm test` → 83 ок; `npm run lint` → ок; `npm run build` → ок (precache 21, 724 КБ), в manifest #0f1d17.
+- Владелица во время шага прислала: «Кнопкам не хватает объёма, как на фото, а ещё вот этого эффекта стекла» → SPEC.md, следующий шаг.
+- Коммит: «style: green icon, theme colour and confetti» (хеш — в `git log`).
