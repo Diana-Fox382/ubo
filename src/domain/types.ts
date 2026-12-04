@@ -1,3 +1,5 @@
+import type { BackgroundId } from '../config/backgrounds'
+
 export type Id = string
 
 export interface Room {
@@ -79,6 +81,8 @@ export interface Settings {
   keepScreenOn: boolean
   /** Timer length used by default, in minutes; the last choice is remembered. */
   durationMin: number
+  /** Background photo behind the app. */
+  background: BackgroundId
 }
 
 export const SCHEMA_VERSION = 1

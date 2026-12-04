@@ -1,6 +1,7 @@
-import { Bell } from 'lucide-react'
+import { Bell, Check } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { DURATION_OPTIONS_MIN } from '../config/app'
+import { BACKGROUNDS, photoClass } from '../config/backgrounds'
 import { updateSettings } from '../domain/actions'
 import { formatBuildInfo } from '../lib/buildInfo'
 import { playChime, unlockAudio } from '../lib/sound'
@@ -63,6 +64,34 @@ export function SettingsScreen() {
           >
             <Bell size={20} aria-hidden="true" /> Проверить сигнал
           </button>
+        </div>
+      </section>
+
+      <section className="card stack">
+        <h2 className="card-title">Фон</h2>
+        <div className="bg-options" role="radiogroup" aria-label="Фон">
+          {BACKGROUNDS.map((b) => {
+            const on = settings.background === b.id
+            return (
+              <button
+                key={b.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                className="bg-option"
+                onClick={() => set({ background: b.id })}
+              >
+                <span className={`bg-thumb ${photoClass(b.id)}`.trim()} aria-hidden="true">
+                  {on && (
+                    <span className="bg-check">
+                      <Check size={16} strokeWidth={3} />
+                    </span>
+                  )}
+                </span>
+                {b.label}
+              </button>
+            )
+          })}
         </div>
       </section>
 

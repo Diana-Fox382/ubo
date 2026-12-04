@@ -44,7 +44,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,json,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,json,woff2,webp}'],
         cleanupOutdatedCaches: true,
       },
     }),
@@ -52,5 +52,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}'],
+    // Let tests read index.css as text (?raw) instead of an empty stub.
+    css: { include: [/index\.css/] },
   },
 })

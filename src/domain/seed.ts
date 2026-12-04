@@ -1,4 +1,5 @@
 import { DEFAULT_DURATION_MIN } from '../config/app'
+import { DEFAULT_BACKGROUND } from '../config/backgrounds'
 import { SCHEMA_VERSION, type AppState, type Part, type Room, type Settings, type Zone } from './types'
 
 /** Owner's rooms and zones (see docs/DECISIONS.md). Stable ids help future migrations. */
@@ -59,6 +60,7 @@ export const DEFAULT_SETTINGS: Settings = {
   vibrationOn: true,
   keepScreenOn: true,
   durationMin: DEFAULT_DURATION_MIN,
+  background: DEFAULT_BACKGROUND,
 }
 
 export function createInitialState(): AppState {

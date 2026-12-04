@@ -1,5 +1,6 @@
+import { isBackgroundId } from '../config/backgrounds'
 import { DEFAULT_SETTINGS, createInitialState } from '../domain/seed'
-import { SCHEMA_VERSION, type AppState } from '../domain/types'
+import { SCHEMA_VERSION, type AppState, type Settings } from '../domain/types'
 
 /** Everything the app knows lives under this single localStorage key. */
 export const STORAGE_KEY = 'ubo.state'
@@ -12,6 +13,12 @@ export interface KeyValueStorage {
 
 function isObject(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null && !Array.isArray(x)
+}
+
+function normalizeSettings(raw: unknown): Settings {
+  const settings = { ...DEFAULT_SETTINGS, ...(isObject(raw) ? raw : {}) } as Settings
+  if (!isBackgroundId(settings.background)) settings.background = DEFAULT_SETTINGS.background
+  return settings
 }
 
 /**
@@ -36,7 +43,7 @@ export function normalizeState(raw: unknown): AppState | null {
     zones,
     tasks: list(raw.tasks).filter((t) => hasText(t, 'id', 'text')),
     sessions: list(raw.sessions),
-    settings: { ...DEFAULT_SETTINGS, ...(isObject(raw.settings) ? raw.settings : {}) },
+    settings: normalizeSettings(raw.settings),
     timer: isObject(raw.timer) ? raw.timer : undefined,
   }
   return state as unknown as AppState

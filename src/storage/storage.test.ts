@@ -38,10 +38,20 @@ describe('storage', () => {
     const s = createInitialState()
     const old = { ...s, settings: { soundOn: false } }
     const loaded = normalizeState(JSON.parse(JSON.stringify(old)))!
-    expect(loaded.settings).toMatchObject({ soundOn: false, vibrationOn: true, durationMin: 30 })
+    expect(loaded.settings).toMatchObject({ soundOn: false, vibrationOn: true, durationMin: 30, background: 'leaves' })
     expect(normalizeState({ hello: 'world' })).toBeNull()
     expect(normalizeState({ ...s, schemaVersion: 99 })).toBeNull()
     expect(normalizeState(null)).toBeNull()
+  })
+
+  it('keeps a known background and replaces an unknown one with the default', () => {
+    const s = createInitialState()
+    const withBg = (background: unknown) =>
+      normalizeState(JSON.parse(JSON.stringify({ ...s, settings: { ...s.settings, background } })))!.settings.background
+    expect(withBg('clover')).toBe('clover')
+    expect(withBg('none')).toBe('none')
+    expect(withBg('jungle')).toBe('leaves')
+    expect(withBg(42)).toBe('leaves')
   })
 
   it('reports failure when the browser refuses to save', () => {

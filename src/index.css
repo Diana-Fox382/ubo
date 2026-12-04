@@ -81,9 +81,9 @@ body,
   min-height: 100dvh;
 }
 
+/* No background on body: it would paint over the backdrop (z-index -1); :root has the colour. */
 body {
   overscroll-behavior-y: none;
-  background: var(--bg);
 }
 
 button,
@@ -106,23 +106,58 @@ svg.lucide {
 }
 
 /* ---------- background ---------- */
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
+:root {
+  --bg-gradient:
     radial-gradient(110% 60% at 0% 0%, rgb(84 122 96 / 0.55), transparent 62%),
     radial-gradient(80% 55% at 100% 38%, rgb(58 92 72 / 0.5), transparent 66%),
     radial-gradient(120% 70% at 40% 105%, rgb(44 74 58 / 0.65), transparent 70%),
     linear-gradient(180deg, #14261e 0%, #0d1a14 100%);
 }
 
-/* An optional photo (public/img/bg.webp) sits under a dark green veil. */
-.backdrop.has-photo {
+.backdrop {
+  position: fixed;
+  inset: 0 0 auto;
+  /* Large viewport height, so the picture does not jump when the address bar hides. */
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  background: var(--bg-gradient);
+}
+
+/*
+ * The owner's photos (src/config/backgrounds.ts). --bg-pos keeps the best part of the
+ * landscape picture on a portrait phone; --bg-veil darkens it so text stays readable.
+ */
+.bg-leaves {
+  --bg-photo: url('./assets/img/bg-leaves.webp');
+  --bg-pos: 55% 50%;
+  --bg-veil: linear-gradient(
+    180deg,
+    rgb(9 20 15 / 0.62) 0%,
+    rgb(9 20 15 / 0.3) 32%,
+    rgb(9 20 15 / 0.4) 68%,
+    rgb(8 17 13 / 0.86) 100%
+  );
+}
+
+.bg-clover {
+  --bg-photo: url('./assets/img/bg-clover.webp');
+  --bg-pos: 60% 50%;
+  --bg-veil: linear-gradient(
+    180deg,
+    rgb(10 24 17 / 0.86) 0%,
+    rgb(10 24 17 / 0.74) 30%,
+    rgb(10 24 17 / 0.68) 65%,
+    rgb(8 18 13 / 0.9) 100%
+  );
+}
+
+.backdrop.has-photo,
+.bg-thumb.has-photo {
   background:
-    linear-gradient(180deg, rgb(13 26 20 / 0.55) 0%, rgb(13 26 20 / 0.78) 55%, rgb(10 20 16 / 0.92) 100%),
-    var(--bg-photo) center / cover no-repeat,
-    #0f1d17;
+    var(--bg-veil),
+    var(--bg-photo) var(--bg-pos) / cover no-repeat,
+    var(--bg);
 }
 
 /* ---------- glass building block ---------- */
@@ -328,6 +363,58 @@ svg.lucide {
 .chip.is-on {
   background: var(--accent);
   border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Background picker in Settings: small previews of the real backdrop. */
+.bg-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.bg-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bg-option[aria-checked='true'] {
+  color: var(--text);
+}
+
+.bg-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 18px;
+  border: 2px solid var(--glass-border);
+  background: var(--bg-gradient);
+}
+
+.bg-option[aria-checked='true'] .bg-thumb {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgb(188 209 170 / 0.18);
+}
+
+.bg-check {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
   color: var(--accent-ink);
 }
 

@@ -132,3 +132,25 @@
   (таймер, экраны, движок сигнала) проходят, ошибок в консоли нет; скриншоты просмотрены.
 - Коммит: «feat(design): botanical glass theme inspired by the owner's reference» (хеш — в `git log`).
 - Следующий шаг: фото от владелицы → фон; ответ по чек-листу M1 → M2.
+
+## 2026-12-04 13:06 UTC — ветка `claude/zen-cori-28k0nc` — фото фона
+
+- Начало: main = ветка = 348c214, дерево чистое, `npm test` → 70 ок. Деплой 348c214 (run 47337285504) — success.
+- Владелица прислала 2 фото (листья, клевер; 2000×1121, sRGB, метаданных об источнике нет) и попросила звук рулетки.
+- Сделано: `src/assets/img/bg-{leaves,clover}.webp` (PIL, WebP q72: 156 и 104 КБ); `src/config/backgrounds.ts`
+  (список, проверка id, классы); `settings.background` (по умолчанию «Листья», проверка при загрузке);
+  CSS: `.bg-leaves`/`.bg-clover` (фото, точка обрезки, вуаль), `.has-photo`, `--bg-gradient`, высота фона 100lvh;
+  карточка «Фон» с миниатюрами в «Настройках»; webp — в precache. Исправлено: фон `body` закрывал `.backdrop`;
+  навигация «вкладка → вкладка → Рулетка» после открытия сразу на вкладке уводила на пустую страницу (useRoute.ts).
+- Тесты: + backgrounds.test.ts (CSS-правило каждого фото указывает на файл; читает index.css через `?raw` —
+  для этого в vite.config.ts `test.css.include`), + storage (фон), + useRoute.test.ts (на старом коде падает).
+  `npm test` → 11 файлов, 75 тестов ок; `npm run lint` → ок; `npm run build` → ок, precache 21 файл (692 КБ),
+  в CSS адреса `/ubo/assets/bg-*-<hash>.webp`.
+- Playwright (412×915, DPR 1): главный, карточка результата, «Настройки», «Задачи», таймер, финал — на трёх фонах,
+  ошибок нет. Контраст (замер по скриншотам): серый текст на карточке / «УБОРКА-РУЛЕТКА» — листья 6.8 / 6.9,
+  клевер 4.96 / 5.27 (после усиления вуали; было 4.2), без фото 6.0 / 6.6. 1280×800 — фото целиком, выглядит хорошо.
+- Файлы: src/assets/img/*, src/config/backgrounds(.test).ts, src/domain/{types,seed}.ts, src/storage/storage(.test).ts,
+  src/App.tsx, src/ui/SettingsScreen.tsx, src/index.css, src/hooks/useRoute(.test).ts, vite.config.ts,
+  docs/{SPEC,DECISIONS,HANDOFF,PROGRESS}.md, README.md.
+- Коммиты: «feat(design): owner's background photos with a picker in Settings», «fix(nav): …» (хеши — в `git log`).
+- Следующий шаг: звук рулетки (см. HANDOFF).
