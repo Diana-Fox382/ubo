@@ -42,7 +42,9 @@ export function navigate(to: Route): void {
   } else if (from === 'home') {
     window.history.pushState({ ubo: true }, '', HASH[to])
   } else {
-    window.history.replaceState({ ubo: true }, '', HASH[to])
+    // Between tabs: keep the entry's mark as is. Opened straight on a tab (a bookmark,
+    // a restored page), there is no roulette entry below, so «back» must not be used.
+    window.history.replaceState(window.history.state, '', HASH[to])
   }
   window.dispatchEvent(new Event(EVENT))
 }
