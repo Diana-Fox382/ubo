@@ -23,6 +23,11 @@ export interface WheelEntry {
 }
 
 /** Everything that can come up in the roulette, in display order: zones by room, then own tasks. */
+/** Text of an entry on the wheel: own tasks are marked with a pencil. */
+export function wheelLabel(entry: WheelEntry): string {
+  return entry.target.kind === 'task' ? `✎ ${entry.label}` : entry.label
+}
+
 export function buildWheel(state: AppState, now: number): WheelEntry[] {
   const roomOrder = new Map(state.rooms.map((r, i) => [r.id, i]))
   const zones = state.zones

@@ -1,6 +1,3 @@
-const INK_DARK = '#15241c'
-const INK_LIGHT = '#eef3ea'
-
 /** Relative luminance (WCAG) of a #rrggbb colour, 0 = black … 1 = white. */
 export function luminance(hex: string): number {
   const n = parseInt(hex.slice(1), 16)
@@ -17,7 +14,21 @@ export function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05)
 }
 
-/** Text colour for a segment: whichever of dark or light ink reads better on it. */
-export function inkFor(hex: string): string {
-  return contrast(INK_DARK, hex) >= contrast(INK_LIGHT, hex) ? INK_DARK : INK_LIGHT
+/** #rrggbb of colour `fg` with opacity `alpha` laid over the opaque colour `bg` (as the browser paints it). */
+export function blend(fg: string, alpha: number, bg: string): string {
+  const parse = (hex: string) => {
+    const n = parseInt(hex.slice(1), 16)
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+  }
+  const [f, b] = [parse(fg), parse(bg)]
+  return `#${f
+    .map((v, i) => Math.round(v * alpha + b[i] * (1 - alpha)))
+    .map((v) => v.toString(16).padStart(2, '0'))
+    .join('')}`
+}
+
+/** CSS colour for #rrggbb with opacity `alpha`, e.g. `rgb(12 26 19 / 0.42)`. */
+export function rgba(hex: string, alpha: number): string {
+  const n = parseInt(hex.slice(1), 16)
+  return `rgb(${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255} / ${alpha})`
 }

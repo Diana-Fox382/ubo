@@ -5,6 +5,7 @@ import {
   SPIN_EASING,
   TASK_WEIGHT,
   buildWheel,
+  wheelLabel,
   describeTarget,
   landingRotation,
   pickWeightedIndex,
@@ -99,6 +100,7 @@ describe('buildWheel', () => {
     expect(wheel.map((e) => e.label)).toEqual(['Кровать', 'Книжная полка', 'Ванная', 'Разобрать вещи на стуле'])
     expect(wheel[3].weight).toBe(TASK_WEIGHT)
     expect(TASK_WEIGHT).toBeGreaterThan(1 + MAX_STALE_DAYS)
+    expect(wheel.map(wheelLabel).slice(2)).toEqual(['Ванная', '✎ Разобрать вещи на стуле'])
   })
   it('a zone with a recently cleaned part is fresh', () => {
     const s = tinyState()

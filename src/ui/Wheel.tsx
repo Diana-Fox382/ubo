@@ -1,11 +1,18 @@
-import { SPIN_EASING, segmentAngles, type WheelEntry } from '../domain/roulette'
-import { inkFor } from '../lib/color'
+import { Leaf } from 'lucide-react'
+import { useId } from 'react'
+import { WHEEL_DISC, WHEEL_INK, WHEEL_TINTS, tintIndex } from '../config/wheel'
+import { SPIN_EASING, segmentAngles, wheelLabel, type WheelEntry } from '../domain/roulette'
+import { rgba } from '../lib/color'
 
-/** Botanical tones, alternating light and dark so neighbours stay distinct. */
-const COLORS = ['#c7dbb5', '#52705a', '#e4e9d4', '#3f5f4d', '#a9c49b', '#7a8f6e', '#d6c7a6', '#4d6e60']
-const R = 96
-/** Labels hang from the rim inwards, where segments are widest. */
-const LABEL_AT = 89
+/** Segments end inside a glass bezel; pegs on the bezel mark the borders between them. */
+const R = 94
+const BEZEL_R = 97
+const BEZEL_W = 5.2
+const PEG_R = 1.45
+/** Labels hang from the bezel inwards, where segments are widest. */
+const LABEL_AT = 87
+/** The hub (a static knob over the centre) is 17% of the wheel, i.e. this radius in SVG units. */
+const HUB_R = 17
 const ONE_LINE_CHARS = 18
 const MIN_LABEL_DEG = 7
 const MIN_TWO_LINE_DEG = 15
@@ -40,12 +47,6 @@ function labelLines(text: string, spanDeg: number): string[] {
   return [cut(text.slice(0, best), ONE_LINE_CHARS), cut(text.slice(best + 1), ONE_LINE_CHARS)]
 }
 
-function colorFor(i: number, count: number): string {
-  // Avoid the same colour on the first and last segments, which touch.
-  const idx = i === count - 1 && count > 1 && i % COLORS.length === 0 ? 1 : i % COLORS.length
-  return COLORS[idx]
-}
-
 interface Props {
   entries: WheelEntry[]
   /** Current rotation in degrees (clockwise); changing it animates the spin. */
@@ -57,11 +58,17 @@ interface Props {
   onSpinEnd: () => void
 }
 
+/**
+ * Frosted-glass wheel: a static disc blurs the photo behind it, the tinted segments turn
+ * above it, and a static gloss, hub and leaf pointer sit on top.
+ */
 export function Wheel({ entries, rotation, durationMs, spinning, compact, onSpinEnd }: Props) {
   const segments = segmentAngles(entries.map((e) => e.weight))
+  const gradientId = `leaf-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const many = entries.length > 1
   return (
     <div className={`wheel${compact ? ' is-compact' : ''}`}>
-      <div className="wheel-pointer" aria-hidden="true" />
+      <div className="wheel-disc" style={{ backgroundColor: rgba(WHEEL_DISC.rgb, WHEEL_DISC.alpha) }} aria-hidden="true" />
       <svg
         className={`wheel-svg${spinning ? ' is-spinning' : ''}`}
         viewBox="-100 -100 200 200"
@@ -72,35 +79,67 @@ export function Wheel({ entries, rotation, durationMs, spinning, compact, onSpin
         role="img"
         aria-label="Колесо зон уборки"
       >
-        <circle r="99.4" fill="rgb(214 236 220 / 0.08)" stroke="rgb(226 242 230 / 0.28)" strokeWidth="0.8" />
-        {entries.length === 1 ? (
-          <circle r={R} fill={COLORS[0]} />
-        ) : (
-          entries.map((entry, i) => (
+        <circle r={BEZEL_R} fill="none" stroke="rgb(236 246 239 / 0.1)" strokeWidth={BEZEL_W} />
+        {entries.map((entry, i) => {
+          const tint = WHEEL_TINTS[tintIndex(i, entries.length)]
+          return many ? (
             <path
               key={entry.key}
               d={slicePath(segments[i].start, segments[i].end)}
-              fill={colorFor(i, entries.length)}
-              stroke="#0f1d17"
-              strokeWidth="0.7"
+              fill={tint.rgb}
+              fillOpacity={tint.alpha}
             />
-          ))
-        )}
+          ) : (
+            <circle key={entry.key} r={R} fill={tint.rgb} fillOpacity={tint.alpha} />
+          )
+        })}
+        {many &&
+          segments.map((seg) => {
+            const [x0, y0] = polar(seg.start, HUB_R - 1)
+            const [x1, y1] = polar(seg.start, R)
+            return (
+              <line
+                key={`sep-${seg.start}`}
+                x1={x0}
+                y1={y0}
+                x2={x1}
+                y2={y1}
+                stroke="rgb(236 246 239 / 0.3)"
+                strokeWidth="0.55"
+              />
+            )
+          })}
+        <circle r={R} fill="none" stroke="rgb(236 246 239 / 0.32)" strokeWidth="0.55" />
+        {many &&
+          segments.map((seg) => {
+            const [x, y] = polar(seg.start, BEZEL_R)
+            return (
+              <circle
+                key={`peg-${seg.start}`}
+                cx={x}
+                cy={y}
+                r={PEG_R}
+                fill="#eef3ea"
+                stroke="rgb(8 18 13 / 0.45)"
+                strokeWidth="0.5"
+              />
+            )
+          })}
         {entries.map((entry, i) => {
           const { start, end } = segments[i]
           const span = end - start
           if (span < MIN_LABEL_DEG) return null
-          const mid = entries.length === 1 ? 90 : (start + end) / 2
+          const mid = many ? (start + end) / 2 : 90
           // Keep labels upright on screen at the current rotation.
           const screenMid = (((mid + rotation) % 360) + 360) % 360
           const flip = screenMid > 180
-          const text = entry.target.kind === 'task' ? `✎ ${entry.label}` : entry.label
-          const lines = labelLines(text, span)
+          const lines = labelLines(wheelLabel(entry), span)
           return (
             <g key={`label-${entry.key}`} transform={`rotate(${mid})`}>
               <text
                 className="wheel-label"
-                fill={inkFor(entries.length === 1 ? COLORS[0] : colorFor(i, entries.length))}
+                data-key={entry.key}
+                fill={WHEEL_INK}
                 x={0}
                 y={-LABEL_AT}
                 transform={`rotate(${flip ? 90 : -90} 0 ${-LABEL_AT})`}
@@ -123,8 +162,27 @@ export function Wheel({ entries, rotation, durationMs, spinning, compact, onSpin
             </g>
           )
         })}
-        <circle r="15" fill="#13241d" stroke="rgb(226 242 230 / 0.3)" strokeWidth="0.8" />
-        <circle r="6" fill="#bcd1aa" />
+      </svg>
+      <div className="wheel-gloss" aria-hidden="true" />
+      <div className="wheel-hub" aria-hidden="true">
+        <Leaf strokeWidth={1.75} />
+      </div>
+      <svg className="wheel-pointer" viewBox="-16 -11 32 53" aria-hidden="true">
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#f2f7ec" />
+            <stop offset="0.55" stopColor="#cfe0bf" />
+            <stop offset="1" stopColor="#a3bd90" />
+          </linearGradient>
+        </defs>
+        <path d="M0 -10 C 1.6 -6, 0.8 -2.5, 0 1" fill="none" stroke="#cfe0bf" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M0 40 C -13 26, -12 8, 0 0 C 12 8, 13 26, 0 40 Z" fill={`url(#${gradientId})`} />
+        <g fill="none" stroke="rgb(46 80 52 / 0.42)" strokeWidth="0.8" strokeLinecap="round">
+          <path d="M0 2 L0 36" />
+          <path d="M0 9 Q -3.5 12 -6.5 17 M0 9 Q 3.5 12 6.5 17" />
+          <path d="M0 17 Q -4 20.5 -7.5 26 M0 17 Q 4 20.5 7.5 26" />
+          <path d="M0 25 Q -3 28 -5 32 M0 25 Q 3 28 5 32" />
+        </g>
       </svg>
     </div>
   )
